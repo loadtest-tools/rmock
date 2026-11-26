@@ -1,0 +1,30 @@
+[package]
+name = "rm-test"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Test helpers for the Rmock Rust port"
+
+[dependencies]
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+rm-client.workspace = true
+rm-core.workspace = true
+rm-extension-api.workspace = true
+rm-matching.workspace = true
+rm-server.workspace = true
+rm-store.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

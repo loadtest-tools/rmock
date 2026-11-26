@@ -1,0 +1,31 @@
+[package]
+name = "rm-webhooks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Webhook extension for the Rmock Rust port"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+rm-core.workspace = true
+rm-extension-api.workspace = true
+rm-http.workspace = true
+rm-template.workspace = true
+
+[dev-dependencies]
+async-trait.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+http-body-util.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

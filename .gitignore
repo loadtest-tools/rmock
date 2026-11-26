@@ -1,0 +1,23 @@
+# Build artifacts
+/target
+/dist
+
+# Local server state
+/rmock
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs and temporary files
+*.log
+*.rs.bk
+*.pdb
+*.profraw
+
+# Coverage output
+coverage/

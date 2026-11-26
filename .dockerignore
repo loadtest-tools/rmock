@@ -1,0 +1,11 @@
+target
+**/target
+.git
+.github
+dist
+*.log
+.DS_Store
+.vscode
+.idea
+docs
+schemas

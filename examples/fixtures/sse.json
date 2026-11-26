@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/events"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "text/event-stream" },
+    "chunkedDribbleDelay": { "numberOfChunks": 1, "totalDuration": 0 },
+    "body": "data: hello\n\n"
+  }
+}

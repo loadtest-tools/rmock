@@ -1,0 +1,11 @@
+Rmock Rust port
+Copyright (C) 2026 oldboy
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This project is a Rust reimplementation of Rmock, originally created by
+Tom Akehurst and contributors:
+https://github.com/rmock/rmock
+
+Rmock is licensed under the Apache License, Version 2.0.

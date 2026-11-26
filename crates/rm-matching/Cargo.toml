@@ -1,0 +1,31 @@
+[package]
+name = "rm-matching"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Matching engine and request patterns for the Rmock Rust port"
+
+[dependencies]
+base64.workspace = true
+fancy-regex.workspace = true
+jiff.workspace = true
+jsonschema.workspace = true
+regex.workspace = true
+roxmltree.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_json_path.workspace = true
+sxd-document.workspace = true
+sxd-xpath.workspace = true
+thiserror.workspace = true
+rm-core.workspace = true
+rm-url.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

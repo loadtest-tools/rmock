@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rmock 1.0.0 — документация</title>
+<meta name="description" content="Руководство пользователя rmock: установка, CLI, стабы, матчинг, шаблонизация, admin API, proxy, TLS, messaging, Rust-клиент и embedded API.">
+<meta name="author" content="oldboy">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --text:#1f2937; --muted:#6b7280;
+  --accent:#0d9488; --accent-2:#4f46e5; --border:#e5e7eb;
+  --code-bg:#0f172a; --code-fg:#e2e8f0;
+  --sidebar:280px; --top:56px; --radius:12px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:calc(var(--top) + 16px)}
+body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:fixed; inset:0 0 auto 0; height:var(--top); display:flex; align-items:center; gap:14px; padding:0 18px; background:#0b1220; color:#e5e7eb; z-index:50; box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.brand{display:flex; align-items:center; gap:8px; font-weight:700; color:#fff; letter-spacing:.2px}
+.brand .logo{display:inline-flex; width:26px;height:26px;border-radius:8px; align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent-2)); font-size:11px; font-weight:800}
+.brand small{font-weight:500; color:#93c5fd; font-size:12px; margin-left:4px}
+.topnav{margin-left:auto; display:flex; gap:18px; font-size:14px}
+.topnav a{color:#cbd5e1}
+.topnav a:hover{color:#fff; text-decoration:none}
+.menu-btn{display:none; background:transparent; border:1px solid #334155; color:#e5e7eb; border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer}
+.sidebar{position:fixed; top:var(--top); left:0; bottom:0; width:var(--sidebar); overflow-y:auto; background:var(--panel); border-right:1px solid var(--border); padding:18px 14px 40px; z-index:40}
+.sidebar nav{display:flex; flex-direction:column; gap:2px}
+.sidebar a{display:block; padding:7px 10px; border-radius:8px; color:#374151; font-size:14px}
+.sidebar a:hover{background:#f1f5f9; text-decoration:none}
+.sidebar a.active{background:#ccfbf1; color:#115e59; font-weight:600}
+.sidebar .group{margin:14px 10px 6px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#9ca3af; font-weight:700}
+main{margin-left:var(--sidebar); padding:calc(var(--top) + 28px) 28px 80px; max-width:1100px}
+h1{font-size:clamp(28px,4vw,40px); line-height:1.15; margin:0 0 10px; letter-spacing:-.02em}
+h2{font-size:26px; margin:44px 0 14px; letter-spacing:-.01em; padding-bottom:8px; border-bottom:1px solid var(--border)}
+h3{font-size:19px; margin:28px 0 10px}
+h4{font-size:16px; margin:20px 0 8px}
+p{margin:10px 0}
+ul,ol{margin:10px 0 10px 22px; padding:0}
+li{margin:4px 0}
+.lead{font-size:18px; color:#374151; max-width:78ch}
+.badge{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; background:#ccfbf1; color:#115e59; vertical-align:middle}
+.badge.gray{background:#f3f4f6; color:#4b5563}
+.badge.indigo{background:#e0e7ff; color:#3730a3}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin:16px 0; box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
+code{font-family:var(--mono); font-size:.9em; background:#eef2f7; color:#0f172a; padding:1px 5px; border-radius:5px}
+pre{position:relative; background:var(--code-bg); color:var(--code-fg); padding:16px 18px; border-radius:10px; overflow:auto; font-size:13px; line-height:1.55; margin:14px 0; border:1px solid #1e293b}
+pre code{background:transparent; color:inherit; padding:0; font-size:inherit}
+pre .copy{position:absolute; top:8px; right:8px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:6px; font-size:11px; padding:4px 8px; cursor:pointer; opacity:0; transition:opacity .15s}
+pre:hover .copy{opacity:1}
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden}
+th,td{text-align:left; vertical-align:top; padding:9px 12px; border-bottom:1px solid var(--border)}
+th{background:#f8fafc; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#475569}
+tr:last-child td{border-bottom:none}
+td code{white-space:nowrap}
+details{background:var(--panel); border:1px solid var(--border); border-radius:10px; margin:12px 0; overflow:hidden}
+details summary{cursor:pointer; padding:12px 16px; font-weight:650; background:#f8fafc; list-style:none; display:flex; align-items:center; gap:8px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸"; color:var(--accent); transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:6px 16px 16px}
+.note{border-left:4px solid var(--accent); background:#f0fdfa; padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0}
+.warn{border-left:4px solid #f59e0b; background:#fffbeb; padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0}
+.danger{border-left:4px solid #dc2626; background:#fef2f2; padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0}
+.toc-card{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px}
+.toc-card a{display:block; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:#fff; color:#1f2937}
+.toc-card a:hover{border-color:var(--accent); text-decoration:none}
+.toc-card b{display:block; color:var(--accent); font-size:12px; text-transform:uppercase; letter-spacing:.05em}
+footer{margin-left:var(--sidebar); padding:24px 28px 50px; color:var(--muted); font-size:13px; border-top:1px solid var(--border)}
+@media (max-width:900px){
+  .menu-btn{display:inline-block}
+  .topnav{display:none}
+  .sidebar{transform:translateX(-100%); transition:transform .2s; box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .sidebar.open{transform:none}
+  main,footer{margin-left:0; padding-left:16px; padding-right:16px}
+}
+@media print{
+  .topbar,.sidebar,.menu-btn,pre .copy{display:none!important}
+  main,footer{margin:0; padding:0; max-width:none}
+  pre{background:#f8fafc; color:#111; border:1px solid #ddd}
+  a{color:#111}
+}
+</style>
+</head>
+<body id="top">
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" type="button">Меню</button>
+  <a class="brand" href="#top"><span class="logo">rm</span> rmock <small>1.0.0</small></a>
+  <nav class="topnav">
+    <a href="#quickstart">Быстрый старт</a>
+    <a href="#cli">CLI</a>
+    <a href="#admin-api">Admin API</a>
+    <a href="#troubleshooting">Помощь</a>
+  </nav>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <nav>
+    <div class="group">Начало</div>
+    <a href="#overview">Обзор</a>
+    <a href="#quickstart">Быстрый старт</a>
+    <a href="#install">Установка и сборка</a>
+    <a href="#cli">CLI</a>
+    <a href="#configuration">Конфигурация</a>
+    <div class="group">Моки</div>
+    <a href="#mappings">Стабы и файлы</a>
+    <a href="#matching">Матчинг</a>
+    <a href="#templating">Шаблонизация</a>
+    <div class="group">API</div>
+    <a href="#admin-api">Admin API</a>
+    <a href="#proxy">Proxy и запись</a>
+    <a href="#tls">TLS и browser proxy</a>
+    <a href="#messaging">Messaging и webhooks</a>
+    <div class="group">Rust</div>
+    <a href="#rust-client">Rust-клиент</a>
+    <a href="#embedded">Embedded и тесты</a>
+    <a href="#extensions">Расширения</a>
+    <div class="group">Эксплуатация</div>
+    <a href="#docker">Docker</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+    <a href="#license">Лицензия</a>
+  </nav>
+</aside>
+
+<main>
+
+<section id="overview">
+  <h1>rmock <span class="badge">1.0.0</span></h1>
+  <p class="lead">Самостоятельный mock-сервер на Rust: HTTP/1.1 и HTTP/2, стабы в JSON, шаблонизация ответов, proxy и recording, TLS, WebSocket/SSE, webhooks и нативные расширения.</p>
+  <p>Автор проекта — <b>oldboy</b>. Документация описывает использование бинаря <code>rmock</code>, admin API, Rust-клиента и embedded-режима для тестов.</p>
+
+  <div class="grid">
+    <div class="card"><h4>Wire-протокол</h4><p class="kv">HTTP/1.1, h2c, HTTP/2 over TLS. Тела до 10 MiB, заголовки до 16 KiB.</p></div>
+    <div class="card"><h4>Стабы</h4><p class="kv">JSON-маппинги в памяти или в <code>mappings/</code>; файлы ответов в <code>__files/</code>.</p></div>
+    <div class="card"><h4>Администрирование</h4><p class="kv"><code>/__admin</code> REST API, OpenAPI, journal, сценарии, настройки.</p></div>
+    <div class="card"><h4>Тесты</h4><p class="kv"><code>rm-server</code> для embedded-сервера и <code>rm-test</code> с <code>TestServer</code>.</p></div>
+  </div>
+
+  <h3>Что поддерживается</h3>
+  <table>
+    <thead><tr><th>Область</th><th>Статус</th></tr></thead>
+    <tbody>
+      <tr><td>Admin API, JSON-схемы, матчинг стабов</td><td><span class="badge">Да</span></td></tr>
+      <tr><td><code>mappings/</code> и <code>__files/</code></td><td><span class="badge">Да</span></td></tr>
+      <tr><td>Templating, proxy/recording, TLS, browser proxying</td><td><span class="badge">Да</span></td></tr>
+      <tr><td>WebSocket/SSE, webhooks, нативные расширения</td><td><span class="badge">Да</span></td></tr>
+      <tr><td>Java runtime, JUnit, JAR/SPI, WASM</td><td><span class="badge gray">Нет</span></td></tr>
+      <tr><td>Prometheus metrics</td><td><span class="badge gray">Нет</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="quickstart">
+  <h2>Быстрый старт</h2>
+  <p>Соберите бинарь и запустите сервер. Каталоги <code>mappings/</code>, <code>__files/</code> и <code>message-mappings/</code> создаются автоматически относительно <code>--root-dir</code>.</p>
+<pre><code>cargo build --release -p rm-cli
+./target/release/rmock --port 8080 --bind-address 127.0.0.1 --root-dir ./rmock</code></pre>
+
+  <h3>Создайте стаб через admin API</h3>
+<pre><code>curl -X POST http://127.0.0.1:8080/__admin/mappings \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "request": { "method": "GET", "urlPath": "/hello" },
+    "response": { "status": 200, "jsonBody": { "message": "Hello" } }
+  }'
+
+curl http://127.0.0.1:8080/hello
+# {"message":"Hello"}</code></pre>
+
+  <h3>Или файлом</h3>
+  <p>Положите маппинг в <code>rmock/mappings/hello.json</code> и перезапустите сервер (или вызовите <code>POST /__admin/mappings/reset</code> после изменения файлов).</p>
+<pre><code>{
+  "request": { "method": "GET", "urlPath": "/hello" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "message": "Hello from file" }
+  }
+}</code></pre>
+
+  <h3>Embedded-сервер в тесте</h3>
+<pre><code>use serde_json::json;
+use rm_client::dsl::*;
+use rm_test::TestServer;
+
+#[tokio::test]
+async fn returns_hello() {
+    let server = TestServer::start().await.unwrap();
+    let _stub = server
+        .stub_for(get(url_path_equal_to("/hello"))
+            .will_return(ok_json(json!({ "message": "Hello" }))))
+        .await
+        .unwrap();
+
+    let response = server.get("/hello").await.unwrap();
+    let _ = response
+        .assert_status(200)
+        .assert_json(&amp;json!({ "message": "Hello" }));
+}</code></pre>
+
+  <div class="note"><b>Динамический порт.</b> <code>--port 0</code> выбирает свободный порт; фактический адрес печатается в лог <code>Listening on http://...</code>.</div>
+</section>
+
+<section id="install">
+  <h2>Установка и сборка</h2>
+  <p>Требуется Rust 1.88+ (edition 2024).</p>
+<pre><code># из исходников
+cargo install --path crates/rm-cli --bin rmock
+
+# либо локально
+cargo build --release -p rm-cli
+./target/release/rmock --version</code></pre>
+
+  <h3>Проверки</h3>
+<pre><code>cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo doc --workspace --no-deps</code></pre>
+
+  <h3>Контейнер</h3>
+<pre><code>docker build -t rmock:1.0.0 .
+docker run --rm -p 8080:8080 \
+  -v "$PWD/mappings:/home/rmock/mappings" \
+  -v "$PWD/__files:/home/rmock/__files" \
+  rmock:1.0.0
+curl http://127.0.0.1:8080/__admin/health</code></pre>
+</section>
+
+<section id="cli">
+  <h2>CLI</h2>
+  <p>Полная справка доступна через <code>rmock --help</code>; версия — <code>rmock --version</code> (печатает версию и commit, если он известен).</p>
+<pre><code>rmock [OPTIONS]
+
+Exit codes: 0 — успех, 1 — ошибка конфигурации/старта, 2 — ошибка аргументов.
+Precedence: command line &gt; environment &gt; defaults.</code></pre>
+
+  <details open>
+    <summary>Listener</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>Флаг</th><th>По умолчанию</th><th>Описание</th></tr></thead>
+        <tbody>
+          <tr><td><code>--port &lt;PORT&gt;</code></td><td>8080</td><td>HTTP-порт; <code>0</code> — свободный порт. env: <code>RMOCK_PORT</code></td></tr>
+          <tr><td><code>--https-port &lt;PORT&gt;</code></td><td>-1</td><td>Включает HTTPS; <code>-1</code> выключает. env: <code>RMOCK_HTTPS_PORT</code></td></tr>
+          <tr><td><code>--bind-address &lt;IP&gt;</code></td><td>0.0.0.0</td><td>Адрес прослушивания. env: <code>RMOCK_BIND_ADDRESS</code></td></tr>
+          <tr><td><code>--disable-http</code></td><td>-</td><td>Отключить HTTP-listener; требует <code>--https-port</code></td></tr>
+          <tr><td><code>--disable-http2-plain</code></td><td>-</td><td>Отключить h2c на HTTP</td></tr>
+          <tr><td><code>--disable-http2-tls</code></td><td>-</td><td>Отключить HTTP/2 над TLS</td></tr>
+          <tr><td><code>--container-threads &lt;N&gt;</code></td><td>25</td><td>Число потоков контейнера</td></tr>
+        </tbody>
+      </table>
+      <div class="warn"><code>--port</code> и <code>--disable-http</code> взаимоисключающи. При <code>--disable-http</code> обязателен <code>--https-port</code>.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Timeouts, Response, Journal</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>Флаг</th><th>По умолчанию</th><th>Описание</th></tr></thead>
+        <tbody>
+          <tr><td><code>--timeout &lt;MS&gt;</code></td><td>300000</td><td>Глобальный таймаут</td></tr>
+          <tr><td><code>--proxy-timeout &lt;MS&gt;</code></td><td>300000</td><td>Таймаут запросов к upstream</td></tr>
+          <tr><td><code>--disable-gzip</code></td><td>-</td><td>Не сжимать тела gzip</td></tr>
+          <tr><td><code>--enable-stub-cors</code></td><td>-</td><td>Автоматические CORS-заголовки для стабов</td></tr>
+          <tr><td><code>--no-request-journal</code></td><td>-</td><td>Отключить журнал запросов</td></tr>
+          <tr><td><code>--max-request-journal-entries &lt;N&gt;</code></td><td>-</td><td>Максимум записей журнала</td></tr>
+          <tr><td><code>--logged-response-body-size-limit &lt;BYTES&gt;</code></td><td>-</td><td>Лимит тела ответа в журнале</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>TLS и browser proxy</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>Флаг</th><th>Описание</th></tr></thead>
+        <tbody>
+          <tr><td><code>--https-keystore &lt;PATH&gt;</code></td><td>Keystore для HTTPS (JKS, PKCS#12, PEM)</td></tr>
+          <tr><td><code>--keystore-password</code>, <code>--key-manager-password</code></td><td>Пароли keystore/key manager (по умолчанию <code>password</code>)</td></tr>
+          <tr><td><code>--keystore-type</code></td><td><code>JKS</code> (по умолчанию), <code>pkcs12</code>/<code>p12</code>, <code>pem</code></td></tr>
+          <tr><td><code>--https-truststore</code>, <code>--truststore-password</code>, <code>--truststore-type</code></td><td>Truststore для клиентских сертификатов и upstream</td></tr>
+          <tr><td><code>--https-require-client-cert</code></td><td>Требовать доверенный клиентский сертификат</td></tr>
+          <tr><td><code>--enable-browser-proxying</code></td><td>Режим browser proxy (CONNECT/MITM)</td></tr>
+          <tr><td><code>--ca-keystore</code>, <code>--ca-keystore-password</code>, <code>--ca-keystore-type</code></td><td>CA для browser proxy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Proxy и recording</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>Флаг</th><th>Описание</th></tr></thead>
+        <tbody>
+          <tr><td><code>--proxy-all &lt;URL&gt;</code></td><td>Catch-all proxy-маппинг <code>/*</code> на указанный URL</td></tr>
+          <tr><td><code>--proxy-via &lt;URL&gt;</code></td><td>Upstream через промежуточный proxy</td></tr>
+          <tr><td><code>--preserve-host-header</code></td><td>Передавать исходный <code>Host</code></td></tr>
+          <tr><td><code>--preserve-user-agent-proxy-header</code></td><td>Передавать исходный <code>User-Agent</code></td></tr>
+          <tr><td><code>--trust-all-proxy-targets</code></td><td>Доверять любым сертификатам upstream (осторожно)</td></tr>
+          <tr><td><code>--trust-proxy-target &lt;HOST&gt;</code></td><td>Доверять сертификатам конкретного host</td></tr>
+          <tr><td><code>--allow-proxy-targets</code>, <code>--deny-proxy-targets</code></td><td>Списки разрешённых/запрещённых целей</td></tr>
+          <tr><td><code>--proxy-pass-through &lt;BOOL&gt;</code></td><td>Пропускать запросы без стаба в browser proxy</td></tr>
+          <tr><td><code>--max-http-client-connections &lt;N&gt;</code></td><td>Максимум соединений HTTP-клиента (1000)</td></tr>
+          <tr><td><code>--disable-connection-reuse &lt;BOOL&gt;</code></td><td>Отключить переиспользование соединений</td></tr>
+          <tr><td><code>--supported-proxy-encodings</code></td><td>Разрешённые <code>Accept-Encoding</code> при проксировании</td></tr>
+          <tr><td><code>--record-mappings</code></td><td>Записывать все не-admin запросы в mapping-файлы</td></tr>
+          <tr><td><code>--match-headers &lt;H1,H2&gt;</code></td><td>Заголовки, сохраняемые при записи</td></tr>
+          <tr><td><code>--root-dir &lt;DIR&gt;</code></td><td>Корень для <code>mappings/</code> и <code>__files/</code> (по умолчанию <code>.</code>)</td></tr>
+          <tr><td><code>--filename-template &lt;TPL&gt;</code></td><td>Шаблон имени записанного файла (<code>{{id}}</code>, <code>{{name}}</code>, <code>{{method}}</code>, <code>{{url}}</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Templating</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>Флаг</th><th>Описание</th></tr></thead>
+        <tbody>
+          <tr><td><code>--global-response-templating</code></td><td>Обрабатывать шаблоны во всех ответах</td></tr>
+          <tr><td><code>--local-response-templating</code></td><td>Только ответы с transformer <code>response-template</code> (поведение по умолчанию)</td></tr>
+          <tr><td><code>--disable-response-templating</code></td><td>Отключить шаблонизацию</td></tr>
+          <tr><td><code>--max-template-cache-entries [N]</code></td><td>Размер кэша шаблонов (1000); без значения — без лимита</td></tr>
+          <tr><td><code>--permitted-system-keys [REGEX]</code></td><td>Разрешённые ключи для <code>systemValue</code> (case-insensitive regex)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Admin API, messaging, observability</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>Флаг</th><th>Описание</th></tr></thead>
+        <tbody>
+          <tr><td><code>--admin-api-basic-auth user:password</code></td><td>Basic-аутентификация admin API</td></tr>
+          <tr><td><code>--admin-api-require-https</code></td><td>Admin API только по HTTPS</td></tr>
+          <tr><td><code>--admin-api-token &lt;TOKEN&gt;</code></td><td>Bearer-токен для admin API. env: <code>RMOCK_ADMIN_API_TOKEN</code></td></tr>
+          <tr><td><code>--admin-api-single-header Name:Value</code></td><td>Защита admin API одним заголовком</td></tr>
+          <tr><td><code>--extensions &lt;NAMES&gt;</code></td><td>Имена matcher/transformer расширений</td></tr>
+          <tr><td><code>--webhook-threadpool-size &lt;N&gt;</code></td><td>Пул потоков webhooks (10)</td></tr>
+          <tr><td><code>--websocket-idle-timeout &lt;MS&gt;</code></td><td>Idle timeout WebSocket (300000)</td></tr>
+          <tr><td><code>--websocket-max-text-message-size &lt;BYTES&gt;</code></td><td>Максимум текстового WS-сообщения (10 MiB)</td></tr>
+          <tr><td><code>--websocket-max-binary-message-size &lt;BYTES&gt;</code></td><td>Максимум бинарного WS-сообщения (10 MiB)</td></tr>
+          <tr><td><code>--log-format compact|json|pretty</code></td><td>Формат логов (compact). env: <code>RMOCK_LOG_FORMAT</code></td></tr>
+          <tr><td><code>--verbose</code></td><td>Подробные логи в stdout</td></tr>
+          <tr><td><code>--print-all-network-traffic</code></td><td>Дамп входящего/исходящего трафика (hex/ASCII, до 4 KiB)</td></tr>
+          <tr><td><code>--disable-request-logging</code></td><td>Не логировать запросы/ответы стабов</td></tr>
+          <tr><td><code>--disable-banner</code></td><td>Не печатать баннер при старте</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section id="configuration">
+  <h2>Конфигурация</h2>
+  <p>Источники: аргументы командной строки, переменные окружения и встроенные значения по умолчанию. Файла конфигурации нет.</p>
+<pre><code>command line &gt; environment &gt; built-in defaults</code></pre>
+
+  <h3>Переменные окружения</h3>
+  <table>
+    <thead><tr><th>Переменная</th><th>Эквивалент</th><th>Назначение</th></tr></thead>
+    <tbody>
+      <tr><td><code>RMOCK_PORT</code></td><td><code>--port</code></td><td>HTTP-порт</td></tr>
+      <tr><td><code>RMOCK_HTTPS_PORT</code></td><td><code>--https-port</code></td><td>HTTPS-порт; <code>-1</code> выключает</td></tr>
+      <tr><td><code>RMOCK_BIND_ADDRESS</code></td><td><code>--bind-address</code></td><td>IP-адрес</td></tr>
+      <tr><td><code>RMOCK_ROOT_DIR</code></td><td><code>--root-dir</code></td><td>Корень <code>mappings/</code> и <code>__files/</code></td></tr>
+      <tr><td><code>RMOCK_ADMIN_API_TOKEN</code></td><td><code>--admin-api-token</code></td><td>Секрет, не логируется</td></tr>
+      <tr><td><code>RMOCK_LOG_FORMAT</code></td><td><code>--log-format</code></td><td><code>compact</code>, <code>json</code>, <code>pretty</code></td></tr>
+      <tr><td><code>RUST_LOG</code></td><td>-</td><td>Tracing-фильтр, приоритетнее флагов</td></tr>
+      <tr><td><code>RMOCK_GIT_COMMIT</code></td><td>-</td><td>Commit для <code>--version</code> (на этапе сборки)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Лимиты и безопасность</h3>
+  <ul>
+    <li>Тело запроса — до <b>10 MiB</b>; заголовки HTTP/1 — до <b>16 KiB</b>.</li>
+    <li>Глобальный и proxy-таймауты по умолчанию — <b>300000 ms</b>.</li>
+    <li>Пароли и токены хранятся в <code>SecretString</code> и не попадают в <code>Debug</code>/логи.</li>
+    <li>Чувствительные заголовки всегда маскируются: <code>Authorization</code>, <code>Proxy-Authorization</code>, <code>Cookie</code>, <code>Set-Cookie</code>, <code>X-Api-Key</code>, <code>Api-Key</code>, <code>X-Auth-Token</code>.</li>
+    <li>Тела логируются только с <code>--print-all-network-traffic</code> (ограниченный hex/ASCII-дамп с предупреждением).</li>
+  </ul>
+
+  <h3>Файловая раскладка</h3>
+<pre><code>&lt;root&gt;/
+  mappings/           # JSON-маппинги HTTP
+  __files/            # файлы для bodyFileName и /__admin/files
+  message-mappings/   # маппинги сообщений</code></pre>
+  <p>Любые пути к файлам ограничены каталогом <code>__files</code>; <code>..</code>, абсолютные пути, encoded traversal и обратные слэши отклоняются.</p>
+</section>
+
+<section id="mappings">
+  <h2>Стабы и файлы</h2>
+  <p>Стаб — JSON-документ с обязательными <code>request</code> и <code>response</code>. Полный пример:</p>
+<pre><code>{
+  "id": "5f0c2f6a-1b2c-4d5e-8f90-123456789abc",
+  "name": "create order",
+  "priority": 1,
+  "scenarioName": "orders",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "Created",
+  "request": {
+    "method": "POST",
+    "urlPath": "/orders",
+    "headers": { "Content-Type": { "contains": "json" } },
+    "bodyPatterns": [{ "matchesJsonPath": "$.item" }]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "id": "order-1" },
+    "transformers": ["response-template"]
+  },
+  "metadata": { "team": "payments" }
+}</code></pre>
+
+  <h3>Поля StubMapping</h3>
+  <table>
+    <thead><tr><th>Поле</th><th>Описание</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>UUID; генерируется, если отсутствует. Дубликат → <code>400</code>, code <code>109</code>.</td></tr>
+      <tr><td><code>name</code></td><td>Имя для отладки и diff.</td></tr>
+      <tr><td><code>request</code>, <code>response</code></td><td>Обязательные части.</td></tr>
+      <tr><td><code>priority</code></td><td>По умолчанию <code>5</code>; меньшее значение важнее.</td></tr>
+      <tr><td><code>scenarioName</code>, <code>requiredScenarioState</code>, <code>newScenarioState</code></td><td>Stateful-сценарии.</td></tr>
+      <tr><td><code>persistent</code></td><td>Сохранять ли стаб в файл.</td></tr>
+      <tr><td><code>metadata</code></td><td>Произвольный JSON-объект.</td></tr>
+      <tr><td><code>postServeActions</code>, <code>serveEventListeners</code></td><td>Webhooks и расширения.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Поля ResponseDefinition</h3>
+  <table>
+    <thead><tr><th>Поле</th><th>Описание</th></tr></thead>
+    <tbody>
+      <tr><td><code>status</code></td><td>HTTP-статус, по умолчанию <code>200</code>.</td></tr>
+      <tr><td><code>statusMessage</code></td><td>Reason phrase для HTTP/1.1.</td></tr>
+      <tr><td><code>body</code></td><td>Inline-текст.</td></tr>
+      <tr><td><code>jsonBody</code></td><td>JSON-значение (сериализуется как JSON, не строка).</td></tr>
+      <tr><td><code>base64Body</code></td><td>Бинарное тело.</td></tr>
+      <tr><td><code>bodyFileName</code></td><td>Файл относительно <code>__files</code>.</td></tr>
+      <tr><td><code>headers</code></td><td>Multi-value заголовки.</td></tr>
+      <tr><td><code>fixedDelayMilliseconds</code>, <code>delayDistribution</code>, <code>chunkedDribbleDelay</code></td><td>Задержки и chunked-выдача.</td></tr>
+      <tr><td><code>fault</code></td><td><code>CONNECTION_RESET_BY_PEER</code>, <code>EMPTY_RESPONSE</code>, <code>MALFORMED_RESPONSE_CHUNK</code>, <code>RANDOM_DATA_THEN_CLOSE</code>.</td></tr>
+      <tr><td><code>proxyBaseUrl</code>, <code>proxyUrlPrefixToRemove</code></td><td>Proxy-ответ.</td></tr>
+      <tr><td><code>additionalProxyRequestHeaders</code>, <code>removeProxyRequestHeaders</code></td><td>Заголовки upstream-запроса.</td></tr>
+      <tr><td><code>transformers</code>, <code>transformerParameters</code></td><td>Response transformers и их параметры.</td></tr>
+      <tr><td><code>openWebsocketChannel</code>, <code>openSseChannel</code></td><td>Messaging-каналы.</td></tr>
+    </tbody>
+  </table>
+  <div class="warn">Источник тела должен быть ровно один: <code>body</code>, <code>jsonBody</code>, <code>base64Body</code> или <code>bodyFileName</code>.</div>
+
+  <h3>Форматы файлов</h3>
+  <p>Файл в <code>mappings/</code> может содержать один маппинг, массив маппингов или документ <code>{"mappings":[...]}</code>. Схема также принимает <code>uuid</code> как alias для <code>id</code>.</p>
+
+  <h3>Операции</h3>
+  <ul>
+    <li><code>POST /__admin/mappings</code> — создать; <code>GET</code> — список; <code>PUT/DELETE /__admin/mappings/{id}</code> — изменить/удалить.</li>
+    <li><code>POST /__admin/mappings/save</code> — сохранить в <code>mappings/</code>; <code>POST /__admin/mappings/reset</code> — сбросить к файлам/defaults.</li>
+    <li><code>POST /__admin/mappings/import</code> — импорт нескольких маппингов.</li>
+    <li><code>GET/DELETE /__admin/mappings/unmatched</code> — несовпавшие стабы.</li>
+  </ul>
+</section>
+
+<section id="matching">
+  <h2>Матчинг</h2>
+  <p>Все заданные критерии объединяются логическим <b>AND</b>; отсутствующий критерий означает «любой». Метод <code>ANY</code> соответствует любому HTTP-методу.</p>
+
+  <h3>Поля RequestPattern</h3>
+  <table>
+    <thead><tr><th>Поле</th><th>Семантика</th></tr></thead>
+    <tbody>
+      <tr><td><code>scheme</code>, <code>host</code>, <code>port</code></td><td>Схема, host-паттерн, порт.</td></tr>
+      <tr><td><code>clientIp</code></td><td>Паттерн IP клиента.</td></tr>
+      <tr><td><code>url</code>, <code>urlPattern</code></td><td>Path + query целиком: точно или regex.</td></tr>
+      <tr><td><code>urlPath</code>, <code>urlPathPattern</code></td><td>Только path: точно или regex.</td></tr>
+      <tr><td><code>urlPathTemplate</code></td><td>Шаблон path с <code>{name}</code> и извлечением path-параметров.</td></tr>
+      <tr><td><code>method</code></td><td>HTTP-метод или <code>ANY</code>.</td></tr>
+      <tr><td><code>headers</code>, <code>queryParameters</code>, <code>formParameters</code>, <code>cookies</code></td><td>Multi-value паттерны.</td></tr>
+      <tr><td><code>pathParameters</code></td><td>Паттерны для значений из <code>urlPathTemplate</code>.</td></tr>
+      <tr><td><code>basicAuth</code></td><td>Shorthand для <code>Authorization: Basic</code>.</td></tr>
+      <tr><td><code>bodyPatterns</code>, <code>multipartPatterns</code></td><td>AND по всем паттернам.</td></tr>
+      <tr><td><code>customMatcher</code></td><td>Расширение: имя + параметры.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>URL-паттерны</h3>
+  <table>
+    <thead><tr><th>Ключ</th><th>Что сравнивает</th></tr></thead>
+    <tbody>
+      <tr><td><code>url</code></td><td><code>path?query</code>, точное совпадение (включая порядок query).</td></tr>
+      <tr><td><code>urlPattern</code></td><td><code>path?query</code> по regex.</td></tr>
+      <tr><td><code>urlPath</code></td><td>Только path, query игнорируется.</td></tr>
+      <tr><td><code>urlPathPattern</code></td><td>Только path по regex.</td></tr>
+      <tr><td><code>urlPathTemplate</code></td><td>Path по шаблону; извлекает <code>pathParameters</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>StringValuePattern</h3>
+  <table>
+    <thead><tr><th>JSON-ключ</th><th>Семантика</th></tr></thead>
+    <tbody>
+      <tr><td><code>equalTo</code></td><td>Строковое равенство; <code>caseInsensitive</code>.</td></tr>
+      <tr><td><code>equalToNumber</code>, <code>greaterThanNumber</code>, <code>greaterThanEqualNumber</code>, <code>lessThanNumber</code>, <code>lessThanEqualNumber</code></td><td>Числовые сравнения.</td></tr>
+      <tr><td><code>contains</code>, <code>doesNotContain</code></td><td>Подстрока и её отрицание.</td></tr>
+      <tr><td><code>matches</code>, <code>doesNotMatch</code></td><td>Regex и отрицание.</td></tr>
+      <tr><td><code>not</code>, <code>and</code>, <code>or</code>, <code>anything</code></td><td>Логические паттерны.</td></tr>
+      <tr><td><code>absent</code></td><td>Значение отсутствует.</td></tr>
+      <tr><td><code>binaryEqualTo</code></td><td>Сравнение base64-байтов.</td></tr>
+      <tr><td><code>equalToJson</code></td><td>JSON equality: <code>ignoreArrayOrder</code>, <code>ignoreExtraElements</code>.</td></tr>
+      <tr><td><code>matchesJsonPath</code></td><td>JSONPath + опциональный вложенный паттерн.</td></tr>
+      <tr><td><code>matchesJsonSchema</code></td><td>JSON Schema (draft-07 и поддерживаемые версии).</td></tr>
+      <tr><td><code>equalToXml</code></td><td>XML-сравнение с флагами нормализации.</td></tr>
+      <tr><td><code>matchesXPath</code></td><td>XPath + namespaces + вложенный паттерн.</td></tr>
+      <tr><td><code>matchesPathTemplate</code></td><td>Сравнение path по шаблону.</td></tr>
+      <tr><td><code>before</code>, <code>after</code>, <code>equalToDateTime</code></td><td>Даты: форматы, truncation, offset.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Multi-value</h3>
+  <table>
+    <thead><tr><th>Форма</th><th>Семантика</th></tr></thead>
+    <tbody>
+      <tr><td>Одиночный паттерн<br><code>{"equalTo":"x"}</code></td><td>Хотя бы одно значение удовлетворяет паттерну.</td></tr>
+      <tr><td><code>{"hasExactly":[...]}</code></td><td>Число значений равно числу паттернов, каждый паттерн совпадает.</td></tr>
+      <tr><td><code>{"includes":[...]}</code></td><td>Каждый паттерн совпадает хотя бы с одним значением.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Тела запросов</h3>
+  <ul>
+    <li><b>JSON:</b> <code>equalToJson</code> без учёта порядка ключей, <code>matchesJsonPath</code>, <code>matchesJsonSchema</code>. Ошибка парсинга — это no-match, не 500.</li>
+    <li><b>XML:</b> <code>equalToXml</code> с нормализацией пробелов/атрибутов/порядка, placeholders и <code>matchesXPath</code> с namespaces.</li>
+    <li><b>Даты:</b> ISO-8601, RFC 1123 и java.time patterns; truncation и offset.</li>
+    <li><b>Multipart:</b> <code>name</code>, <code>fileName</code>, <code>matchingType</code> (<code>ANY</code>/<code>ALL</code>), <code>headers</code>, <code>bodyPatterns</code>.</li>
+  </ul>
+
+  <h3>Выбор стаба</h3>
+  <ol>
+    <li>Снимок состояний сценариев (один раз на запрос).</li>
+    <li>Кандидаты сортируются по <code>priority</code> по возрастанию (меньше — важнее).</li>
+    <li>При равном priority — по <code>insertionIndex</code> по убыванию (новее — раньше).</li>
+    <li>Учитываются scenario state, <code>requiredScenarioState</code> и <code>newScenarioState</code>.</li>
+    <li>Для несовпадений доступны near misses с distance/diff.</li>
+  </ol>
+</section>
+
+<section id="templating">
+  <h2>Шаблонизация ответов</h2>
+  <p>Движок совместим с Handlebars. По умолчанию шаблоны обрабатываются только в ответах с transformer <code>response-template</code>.</p>
+
+  <h3>Режимы</h3>
+  <table>
+    <thead><tr><th>Режим</th><th>Включение</th><th>Поведение</th></tr></thead>
+    <tbody>
+      <tr><td>Local (по умолчанию)</td><td>без флагов или <code>--local-response-templating</code></td><td>Только ответы с <code>"transformers": ["response-template"]</code>.</td></tr>
+      <tr><td>Global</td><td><code>--global-response-templating</code></td><td>Все ответы.</td></tr>
+      <tr><td>Disabled</td><td><code>--disable-response-templating</code></td><td>Шаблоны не обрабатываются.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Пример</h3>
+<pre><code>{
+  "request": { "method": "POST", "urlPath": "/greet" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "transformers": ["response-template"],
+    "jsonBody": {
+      "greeting": "Hello {{jsonPath request.body '$.name'}}",
+      "path": "{{request.path}}",
+      "id": "{{randomValue type='UUID'}}"
+    }
+  }
+}</code></pre>
+
+  <h3>Модель данных</h3>
+  <p>Доступны <code>request.id</code>, <code>url</code>, <code>absoluteUrl</code>, <code>path</code>, <code>pathSegments</code>, <code>query</code>, <code>method</code>, <code>scheme</code>, <code>host</code>, <code>port</code>, <code>baseUrl</code>, <code>headers</code>, <code>cookies</code>, <code>body</code>, <code>bodyAsBase64</code>, <code>isBinary</code>, <code>isMultipart</code>, <code>parts</code>, <code>clientIp</code>, <code>protocol</code>, а также <code>parameters</code> (из <code>transformerParameters</code>) и <code>originalRequest</code> для webhooks.</p>
+  <p>Одно значение отдаётся строкой, несколько — массивом; имена заголовков case-insensitive.</p>
+
+  <h3>Helpers</h3>
+  <p><b>Rmock:</b> <code>xPath</code>, <code>soapXPath</code>, <code>jsonPath</code>, <code>randomValue</code>, <code>hostname</code>, <code>now</code>, <code>date</code>, <code>parseDate</code>, <code>truncateDate</code>, <code>trim</code>, <code>base64</code>, <code>urlEncode</code>, <code>formData</code>, <code>regexExtract</code>, <code>size</code>, <code>pickRandom</code>, <code>randomInt</code>, <code>randomDecimal</code>, <code>range</code>, <code>array</code>, <code>arrayAdd</code>, <code>arrayRemove</code>, <code>parseJson</code>, <code>matches</code>, <code>contains</code>, <code>math</code>, <code>val</code>, <code>assign</code>, <code>arrayJoin</code>, <code>formatJson</code>, <code>formatXml</code>, <code>toJson</code>, <code>jsonMerge</code>, <code>jsonRemove</code>, <code>jsonArrayAdd</code>, <code>jsonSort</code>, <code>systemValue</code>.</p>
+  <p><b>Строковые:</b> <code>lower</code>, <code>upper</code>, <code>lowercase</code>, <code>uppercase</code>, <code>capitalize</code>, <code>slugify</code>, <code>stripTags</code>, <code>yesno</code>, <code>replace</code>, <code>substring</code>, <code>concat</code>, <code>split</code>, <code>length</code>, <code>join</code>, <code>abbreviate</code>, <code>cut</code>, <code>center</code>, <code>stringFormat</code>, <code>wordWrap</code>, <code>defaultIfEmpty</code>, <code>numberFormat</code>, <code>dateFormat</code>.</p>
+  <p><b>Числа:</b> <code>add</code>, <code>subtract</code>, <code>multiply</code>, <code>divide</code>, <code>mod</code>, <code>abs</code>, <code>ceil</code>, <code>floor</code>, <code>round</code>, <code>isEven</code>, <code>isOdd</code>.</p>
+  <p><b>Условия:</b> <code>eq</code>, <code>ne</code>, <code>neq</code>, <code>gt</code>, <code>gte</code>, <code>lt</code>, <code>lte</code>, <code>and</code>, <code>or</code>, <code>not</code>.</p>
+
+  <h3>Escaping и systemValue</h3>
+  <ul>
+    <li><code>{{var}}</code> экранируется как HTML; <code>{{{var}}}</code> — raw.</li>
+    <li>Для JSON-ответов quoting остаётся ответственностью шаблона; авто-JSON-escape нет.</li>
+    <li>Для заголовков CRLF после рендеринга запрещён; невалидное значение — ошибка.</li>
+    <li><code>systemValue</code> ограничен <code>--permitted-system-keys</code> (case-insensitive regex), по умолчанию только <code>rmock.*</code>.</li>
+  </ul>
+</section>
+
+<section id="admin-api">
+  <h2>Admin API</h2>
+  <p>Все маршруты находятся под <code>/__admin</code>. Аутентификация применяется только к admin API, не к стабам.</p>
+
+  <h3>Аутентификация</h3>
+  <table>
+    <thead><tr><th>Режим</th><th>Настройка</th></tr></thead>
+    <tbody>
+      <tr><td>Без аутентификации</td><td>по умолчанию</td></tr>
+      <tr><td>Basic</td><td><code>--admin-api-basic-auth user:password</code></td></tr>
+      <tr><td>Bearer token</td><td><code>--admin-api-token</code> / <code>RMOCK_ADMIN_API_TOKEN</code></td></tr>
+      <tr><td>Один заголовок</td><td><code>--admin-api-single-header Name:Value</code></td></tr>
+      <tr><td>Только HTTPS</td><td><code>--admin-api-require-https</code></td></tr>
+    </tbody>
+  </table>
+  <p>Пароли и токены сравниваются за постоянное время и никогда не логируются. <code>/__admin/health</code> подчиняется тем же правилам.</p>
+
+  <h3>Ошибки и пагинация</h3>
+  <p>Формат ошибок:</p>
+<pre><code>{
+  "errors": [
+    { "code": 109, "source": { "pointer": "/..." }, "title": "Duplicate stub mapping ID", "detail": "..." }
+  ]
+}</code></pre>
+  <p>Пагинация: <code>limit</code>, <code>offset</code>, <code>since</code> (ISO-8601). В ответах есть <code>meta.total</code>, для журнала — <code>meta.requestJournalDisabled</code>.</p>
+
+  <h3>Маршруты</h3>
+  <details open>
+    <summary>System</summary>
+    <div class="body">
+      <table>
+        <tbody>
+          <tr><td><code>GET /__admin</code></td><td>redirect на <code>/__admin/</code></td></tr>
+          <tr><td><code>GET /__admin/</code></td><td>root index</td></tr>
+          <tr><td><code>GET /__admin/health</code></td><td>health JSON</td></tr>
+          <tr><td><code>GET /__admin/version</code></td><td>версия</td></tr>
+          <tr><td><code>POST /__admin/shutdown</code></td><td>graceful shutdown</td></tr>
+          <tr><td><code>GET /__admin/docs</code></td><td>HTML-индекс документации</td></tr>
+          <tr><td><code>GET /__admin/docs/swagger</code></td><td>OpenAPI 3.0 spec</td></tr>
+          <tr><td><code>GET /__admin/certs/rmock-ca.crt</code></td><td>CA-сертификат</td></tr>
+          <tr><td><code>POST /__admin/reset</code></td><td>сброс mappings, journal, scenarios, settings</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Mappings</summary>
+    <div class="body">
+      <table>
+        <tbody>
+          <tr><td><code>GET /__admin/mappings</code></td><td>список (+ <code>meta.total</code>)</td></tr>
+          <tr><td><code>POST /__admin/mappings</code></td><td>создать</td></tr>
+          <tr><td><code>DELETE /__admin/mappings</code></td><td>удалить все</td></tr>
+          <tr><td><code>POST /__admin/mappings/edit</code></td><td>deprecated edit</td></tr>
+          <tr><td><code>POST /__admin/mappings/save</code></td><td>сохранить в файлы</td></tr>
+          <tr><td><code>POST /__admin/mappings/reset</code></td><td>сброс к файлам/defaults</td></tr>
+          <tr><td><code>GET|DELETE /__admin/mappings/unmatched</code></td><td>несовпавшие стабы</td></tr>
+          <tr><td><code>GET|PUT|DELETE /__admin/mappings/{id}</code></td><td>CRUD по id</td></tr>
+          <tr><td><code>POST /__admin/mappings/remove</code></td><td>удалить по паттерну</td></tr>
+          <tr><td><code>POST /__admin/mappings/find-by-metadata</code></td><td>поиск по metadata</td></tr>
+          <tr><td><code>POST /__admin/mappings/remove-by-metadata</code></td><td>удаление по metadata</td></tr>
+          <tr><td><code>POST /__admin/mappings/import</code></td><td>импорт</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Files, Scenarios, Requests, Near misses</summary>
+    <div class="body">
+      <table>
+        <tbody>
+          <tr><td><code>GET /__admin/files</code></td><td>список файлов</td></tr>
+          <tr><td><code>GET|PUT|DELETE /__admin/files/**</code></td><td>чтение, запись, удаление</td></tr>
+          <tr><td><code>GET /__admin/scenarios</code></td><td>список сценариев</td></tr>
+          <tr><td><code>POST /__admin/scenarios/reset</code></td><td>сброс сценариев</td></tr>
+          <tr><td><code>PUT /__admin/scenarios/{name}/state</code></td><td>установить состояние</td></tr>
+          <tr><td><code>GET|DELETE /__admin/requests</code></td><td>список/очистка журнала</td></tr>
+          <tr><td><code>POST /__admin/requests/count</code></td><td>подсчёт</td></tr>
+          <tr><td><code>POST /__admin/requests/find</code></td><td>поиск</td></tr>
+          <tr><td><code>GET /__admin/requests/unmatched</code></td><td>несовпавшие запросы</td></tr>
+          <tr><td><code>GET /__admin/requests/unmatched/near-misses</code></td><td>near misses</td></tr>
+          <tr><td><code>GET|DELETE /__admin/requests/{id}</code></td><td>получить/удалить</td></tr>
+          <tr><td><code>POST /__admin/requests/remove</code></td><td>удалить по паттерну</td></tr>
+          <tr><td><code>POST /__admin/requests/remove-by-metadata</code></td><td>удалить по metadata</td></tr>
+          <tr><td><code>POST /__admin/near-misses/request</code></td><td>near misses для запроса</td></tr>
+          <tr><td><code>POST /__admin/near-misses/request-pattern</code></td><td>near misses для паттерна</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Recordings, Settings, Messaging</summary>
+    <div class="body">
+      <table>
+        <tbody>
+          <tr><td><code>POST /__admin/recordings/start</code></td><td>старт записи</td></tr>
+          <tr><td><code>POST /__admin/recordings/stop</code></td><td>стоп + snapshot</td></tr>
+          <tr><td><code>GET /__admin/recordings/status</code></td><td>статус</td></tr>
+          <tr><td><code>POST /__admin/recordings/snapshot</code></td><td>snapshot</td></tr>
+          <tr><td><code>GET /__admin/recorder</code></td><td>index/статус</td></tr>
+          <tr><td><code>GET|PUT|POST /__admin/settings</code></td><td>глобальные настройки</td></tr>
+          <tr><td><code>PATCH /__admin/settings/extended</code></td><td>merge extended settings</td></tr>
+          <tr><td><code>/__admin/channels*</code></td><td>каналы</td></tr>
+          <tr><td><code>/__admin/channel-providers*</code></td><td>провайдеры каналов</td></tr>
+          <tr><td><code>/__admin/messages*</code></td><td>журнал сообщений</td></tr>
+          <tr><td><code>/__admin/message-mappings*</code></td><td>маппинги сообщений</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section id="proxy">
+  <h2>Proxy и запись</h2>
+
+  <h3>Proxy-стаб</h3>
+<pre><code>{
+  "request": { "method": "GET", "urlPathPattern": "/api/.*" },
+  "response": {
+    "proxyBaseUrl": "https://upstream.example.test",
+    "proxyUrlPrefixToRemove": "/api",
+    "additionalProxyRequestHeaders": { "X-From-Rmock": "true" },
+    "removeProxyRequestHeaders": ["Cookie"]
+  }
+}</code></pre>
+  <p>Catch-all proxy:</p>
+<pre><code>{ "request": { "method": "ANY" }, "response": { "proxyBaseUrl": "https://upstream.example.test" } }</code></pre>
+  <p>Через CLI: <code>--proxy-all https://upstream.example.test</code> создаёт маппинг <code>ANY /*</code> с priority 10.</p>
+
+  <h3>Сетевые правила</h3>
+  <p><code>--allow-proxy-targets</code> проверяется до <code>--deny-proxy-targets</code>. Правила применяются к hostname и каждому resolved IP, поддерживают wildcard-host и IP-диапазоны. Запрещённая цель не открывает соединение и возвращает upstream-ошибку.</p>
+  <p>Через embedded API: <code>allow_proxy_target("upstream.example.test")</code>, <code>deny_proxy_target("10.0.0.0/8")</code>.</p>
+
+  <h3>Upstream TLS</h3>
+  <ul>
+    <li><code>--https-truststore upstream.p12 --truststore-type pkcs12</code> — приватный CA.</li>
+    <li><code>--trust-proxy-target upstream.example.test</code> — доверие конкретному host.</li>
+    <li><code>--trust-all-proxy-targets</code> — отключает проверку сертификатов (только для тестов, пишет warning).</li>
+  </ul>
+
+  <h3>Запись</h3>
+<pre><code>curl -X POST http://127.0.0.1:8080/__admin/recordings/start \
+  -H 'Content-Type: application/json' \
+  -d '{ "targetBaseUrl": "https://upstream.example.test" }'
+
+# выполните проксируемые запросы
+
+curl -X POST http://127.0.0.1:8080/__admin/recordings/stop</code></pre>
+  <p><code>--record-mappings</code> запускает запись после старта и сохраняет snapshot при остановке. <code>--match-headers</code> добавляет заголовки в записанные матчеры. <code>--filename-template</code> поддерживает <code>{{id}}</code>, <code>{{name}}</code>, <code>{{method}}</code>, <code>{{url}}</code> и не должен содержать разделители пути.</p>
+  <div class="warn">Для записи журнал запросов должен быть включён: не используйте <code>--no-request-journal</code> вместе с recording.</div>
+</section>
+
+<section id="tls">
+  <h2>TLS и browser proxy</h2>
+
+  <h3>HTTPS-listener</h3>
+<pre><code>rmock --https-port 8443 \
+  --https-keystore rmock.p12 --keystore-password changeit --keystore-type pkcs12</code></pre>
+  <p>Поддерживаются <code>jks</code>, <code>pkcs12</code>/<code>p12</code> и <code>pem</code>. Без keystore генерируется временный self-signed сертификат для <code>localhost</code>, <code>127.0.0.1</code> и <code>::1</code> (с warning). Минимальная версия TLS — 1.2.</p>
+  <p>HTTP можно отключить через <code>--disable-http</code>; HTTP/2 над TLS — через <code>--disable-http2-tls</code>.</p>
+
+  <h3>Клиентские сертификаты</h3>
+<pre><code>rmock --https-port 8443 \
+  --https-keystore server.p12 \
+  --https-truststore clients.p12 \
+  --https-require-client-cert</code></pre>
+  <p>Клиентская аутентификация требует настроенный truststore; иначе конфигурация отклоняется.</p>
+
+  <h3>Browser proxy (CONNECT/MITM)</h3>
+<pre><code>rmock --enable-browser-proxying \
+  --ca-keystore rmock-ca.jks \
+  --ca-keystore-password changeit \
+  --ca-keystore-type jks</code></pre>
+  <ul>
+    <li>Принимает HTTP proxy-запросы и <code>CONNECT</code>-туннели.</li>
+    <li>Генерирует leaf-сертификаты, подписанные CA.</li>
+    <li>Отдаёт CA по <code>GET /__admin/certs/rmock-ca.crt</code>.</li>
+    <li>Учитывает <code>proxy_pass_through</code>, allow/deny-правила и trust-настройки.</li>
+  </ul>
+  <div class="warn"><code>--trust-all-proxy-targets</code> отключает проверку upstream-сертификатов. Не используйте вне тестов.</div>
+</section>
+
+<section id="messaging">
+  <h2>Messaging, webhooks и расширения</h2>
+
+  <h3>WebSocket и SSE</h3>
+<pre><code>{
+  "request": { "method": "GET", "urlPath": "/ws" },
+  "response": { "status": 101, "openWebsocketChannel": true, "headers": { "X-Channel": "ws" } }
+}</code></pre>
+<pre><code>{
+  "request": { "method": "GET", "urlPath": "/events" },
+  "response": { "status": 200, "openSseChannel": true }
+}</code></pre>
+  <p>Лимиты: <code>--websocket-idle-timeout</code>, <code>--websocket-max-text-message-size</code>, <code>--websocket-max-binary-message-size</code>.</p>
+
+  <h3>Message mappings и журнал</h3>
+  <ul>
+    <li>Маппинги сообщений лежат в <code>message-mappings/</code> или создаются через <code>/__admin/message-mappings</code>.</li>
+    <li>Поддерживаются reply/send/channel-операции, шаблонизация и тот же <code>root-dir</code>.</li>
+    <li><code>GET /__admin/channels</code>, <code>GET /__admin/channel-providers</code>, <code>GET /__admin/messages</code>.</li>
+    <li>Журнал: <code>POST /__admin/messages/count</code>, <code>/find</code>, <code>/remove</code>, <code>/remove-by-metadata</code>, <code>/wait</code>, <code>/wait-for-count</code>; очистка — <code>DELETE /__admin/messages</code>.</li>
+  </ul>
+
+  <h3>Webhooks</h3>
+<pre><code>{
+  "request": { "method": "POST", "urlPath": "/order" },
+  "response": { "status": 201, "jsonBody": { "id": "order-1" } },
+  "serveEventListeners": [
+    { "name": "webhook", "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:9090/hooks/order-created"
+    } }
+  ]
+}</code></pre>
+  <p>Webhook-ошибки логируются и попадают в journal sub-events, но не ломают обработку запроса. Размер пула — <code>--webhook-threadpool-size</code>.</p>
+
+  <h3>Нативные расширения</h3>
+  <p>Расширения — доверенный Rust-код, реализующий трейты <code>rm-extension-api</code>; JAR/SPI/classpath не поддерживаются. Регистрация:</p>
+<pre><code>use std::sync::Arc;
+use rm_server::RmockServer;
+use rm_extension_api::Extension;
+
+# async fn example(extension: Arc&lt;dyn Extension&gt;) -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+let server = RmockServer::builder()
+    .port(0)
+    .extension(extension)
+    .start()
+    .await?;
+# server.stop().await?;
+# Ok(())
+# }</code></pre>
+  <p>Расширение может добавлять matchers, response transformers, serve-event и recording transformers, admin-маршруты, template helpers/model data, webhook/message/channel-provider поведение и mappings loaders. Ошибка <code>start_all</code> отменяет старт сервера.</p>
+</section>
+
+<section id="rust-client">
+  <h2>Rust-клиент</h2>
+  <p>Крейт <code>rm-client</code> — типизированный асинхронный клиент <code>/__admin</code> и DSL для стабов, матчеров, ответов и verification.</p>
+<pre><code>[dev-dependencies]
+rm-client = "1.0.0"</code></pre>
+
+  <h3>Клиент</h3>
+<pre><code>use std::time::Duration;
+use rm_client::AdminClient;
+
+let client = AdminClient::builder("http://127.0.0.1:8080")
+    .timeout(Duration::from_secs(10))
+    .connect_timeout(Duration::from_secs(3))
+    .retries(2)                 // только идемпотентные GET
+    .build()?;
+
+let health = client.health().await?;
+println!("{}", health.status);</code></pre>
+  <p>Аутентификация: <code>.basic_auth("user", "pass")</code>, <code>.token("secret")</code>, <code>.header_auth("X-Api-Key", "secret")</code>. TLS: <code>.custom_ca_pem(...)</code>, <code>.add_root_certificate_pem(...)</code>, <code>.danger_accept_invalid_certs()</code> (только тесты).</p>
+
+  <h3>Основные операции</h3>
+  <ul>
+    <li>Стабы: <code>create_stub</code>, <code>get_stub</code>, <code>list_stubs(Page)</code>, <code>all_stubs</code>, <code>update_stub</code>, <code>remove_stub</code>, <code>save_mappings</code>, <code>reset_mappings</code>.</li>
+    <li>Журнал: <code>count_requests</code>, <code>find_requests</code>, <code>near_misses_for_pattern</code>.</li>
+    <li>Сценарии: <code>get_scenarios</code>, <code>set_scenario_state</code>.</li>
+    <li>Запись: <code>recording_status</code>, <code>start_recording</code>, <code>stop_recording</code>, <code>snapshot</code>.</li>
+    <li>Настройки: <code>get_settings</code>, <code>update_settings</code>.</li>
+    <li>Прочее: <code>reset</code>, <code>shutdown</code>, low-level <code>get_json</code>/<code>post_json</code>/<code>put_json</code>/<code>delete_json</code>.</li>
+  </ul>
+
+  <h3>DSL</h3>
+<pre><code>use serde_json::json;
+use rm_client::dsl::*;
+
+let stub = post(url_path_template("/orders/{id}"))
+    .header("Content-Type", contains("json"))
+    .query_param("dryRun", anything())
+    .path_param("id", matches("[0-9]+"))
+    .body_json_with(json!({ "item": "book" }), true, true)
+    .named("create order")
+    .priority(1)
+    .scenario("orders", "Started", "Created")
+    .will_return(
+        created()
+            .json_body(json!({ "id": "{{request.pathSegments.[1]}}" }))
+            .header("X-Order", "created")
+            .transformer("response-template"),
+    );
+
+client.create_stub(&amp;stub.to_mapping()?).await?;</code></pre>
+  <p><b>Матчеры запроса:</b> <code>get</code>, <code>post</code>, <code>put</code>, <code>delete</code>, <code>patch</code>, <code>head</code>, <code>options</code>, <code>any</code>, <code>url_equal_to</code>, <code>url_pattern</code>, <code>url_path_equal_to</code>, <code>url_path_pattern</code>, <code>url_path_template</code>, <code>header</code>, <code>header_absent</code>, <code>header_matching</code>, <code>header_containing</code>, <code>query_param</code>, <code>query_param_absent</code>, <code>query_param_matching</code>, <code>form_param</code>, <code>path_param</code>, <code>cookie</code>, <code>cookie_absent</code>, <code>basic_auth</code>, <code>body_string</code>, <code>body_json</code>, <code>body_json_with</code>, <code>body_json_path</code>, <code>body_xml</code>, <code>body_xpath</code>, <code>body_json_schema</code>, <code>body_binary</code>, <code>body_matches</code>, <code>multipart_part</code>.</p>
+  <p><b>Значения:</b> <code>equal_to</code>, <code>equal_to_ignore_case</code>, <code>equal_to_number</code>, <code>contains</code>, <code>does_not_contain</code>, <code>matches</code>, <code>does_not_match</code>, <code>absent</code>, <code>anything</code>, <code>not</code>, <code>and</code>, <code>or</code>, <code>equal_to_json_with</code>, <code>binary_equal_to</code>, <code>matches_json_path</code>, <code>matches_json_schema</code>, <code>equal_to_xml</code>, <code>matches_xpath</code>, <code>equal_to_date_time</code>, <code>before</code>, <code>after</code>, <code>has_exactly</code>, <code>includes</code>.</p>
+  <p><b>Ответы:</b> <code>ok</code>, <code>created</code>, <code>no_content</code>, <code>status</code>, <code>not_found</code>, <code>server_error</code>, <code>ok_json</code>, <code>json_body</code>, <code>body</code>, <code>body_file</code>, <code>base64_body</code>, <code>fixed_delay</code>, <code>delay_distribution</code>, <code>chunked_dribble</code>, <code>fault</code>, <code>proxy_base_url</code>, <code>proxy_url_prefix_to_remove</code>, <code>transformer</code>, <code>transformer_parameter</code>, <code>open_websocket_channel</code>, <code>open_sse_channel</code>.</p>
+
+  <h3>Verification</h3>
+<pre><code>let pattern = get(url_path_equal_to("/hello")).to_request_pattern()?;
+client.verify(exactly(1), &amp;pattern).await?;
+client.verify(at_least(2), &amp;pattern).await?;
+client.verify(at_most(3), &amp;pattern).await?;
+client.verify(more_than(0), &amp;pattern).await?;</code></pre>
+  <p>При ошибке возвращается <code>VerificationError</code> с фактическим количеством и near-miss описаниями.</p>
+</section>
+
+<section id="embedded">
+  <h2>Embedded и тесты</h2>
+  <p><code>rm-server</code> даёт встроенный сервер, <code>rm-test</code> — <code>TestServer</code>, assertions, fixtures и sync-обёртку.</p>
+
+  <h3>RmockServer</h3>
+<pre><code>use rm_server::RmockServer;
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let server = RmockServer::builder()
+        .bind_localhost()
+        .port(0)
+        .global_response_templating(false)
+        .start()
+        .await?;
+
+    println!("listening on {}", server.uri().unwrap());
+    server.stop().await?;
+    Ok(())
+}</code></pre>
+  <ul>
+    <li><code>port(0)</code> — свободный порт; фактический доступен через <code>http_port()</code>, <code>port()</code>, <code>uri()</code>.</li>
+    <li>Несколько серверов могут работать в одном процессе и runtime.</li>
+    <li><code>stop()</code> ждёт активные запросы; <code>Drop</code> делает best-effort shutdown.</li>
+    <li>Builder: <code>port</code>, <code>https_port</code>, <code>root_dir</code>, <code>request_journal_enabled</code>, <code>admin_auth</code>, <code>enable_stub_cors</code>, <code>configure</code>, <code>tls_config</code>, <code>extension</code>, <code>extension_factory</code>.</li>
+  </ul>
+
+  <h3>StubGuard</h3>
+<pre><code>let guard = server
+    .stub_for(get(url_path_equal_to("/hello")).will_return(ok_json(json!({ "ok": true }))))
+    .await?;
+
+assert!(guard.id().is_some());
+guard.remove().await?;   // детерминированное удаление</code></pre>
+
+  <h3>TestServer</h3>
+<pre><code>use rm_test::{TestServer, dsl::*};
+
+#[tokio::test]
+async fn returns_hello() {
+    let server = TestServer::start().await.unwrap();
+    let _stub = server
+        .stub_for(get(url_path_equal_to("/hello"))
+            .will_return(ok_json(json!({ "message": "Hello" }))))
+        .await
+        .unwrap();
+
+    let response = server.get("/hello").await.unwrap();
+    response.assert_status(200).assert_json(&amp;json!({ "message": "Hello" }));
+}</code></pre>
+  <p>Синхронный вариант: <code>TestServer::start_blocking()</code> и <code>block_on(...)</code> для обычных <code>#[test]</code>. <code>TestServerGuard</code> — owning-обёртка жизненного цикла.</p>
+  <p>Fixtures: <code>server.load_mappings("tests/fixtures/mappings")</code>, <code>load_mappings_matching("tests/fixtures", "payments/*.json")</code>, <code>server.write_file("body.json", bytes)</code> для временного <code>__files</code>.</p>
+</section>
+
+<section id="extensions">
+  <h2>Расширения</h2>
+  <p>Публичный API — крейт <code>rm-extension-api</code>. Расширения компилируются в бинарь или тестовый процесс; динамической загрузки JAR нет.</p>
+  <ul>
+    <li>Возможности: stub/serve-event/recording transformers, admin routes, template helpers и model data, webhooks, message actions, channel providers, custom matchers, mappings loaders.</li>
+    <li><code>ExtensionServices</code> даёт доступ к конфигурации, часам, ID, randomness, notifications, stub service, template engine, files root, upstream HTTP-клиенту и capability flags.</li>
+    <li>Жизненный цикл: <code>start_all</code> до старта listener (ошибка отменяет старт), <code>stop_all</code> при <code>stop()</code> или drop.</li>
+    <li>Расширения должны использовать <code>ExtensionServices::http</code>, чтобы не обходить network rules; admin route-конфликты валят старт с <code>ServerError::AdminRoute</code>.</li>
+    <li>Пример: <code>examples/extension-demo</code> — transformer + serve-event listener.</li>
+  </ul>
+</section>
+
+<section id="docker">
+  <h2>Docker</h2>
+<pre><code>docker build -t rmock:1.0.0 .
+docker run --rm -p 8080:8080 \
+  -v "$PWD/mappings:/home/rmock/mappings" \
+  -v "$PWD/__files:/home/rmock/__files" \
+  rmock:1.0.0</code></pre>
+  <ul>
+    <li>Контейнер работает как non-root UID/GID <code>10001</code>.</li>
+    <li>Открыты порты <code>8080</code> и <code>8443</code>; health check — <code>/__admin/health</code>.</li>
+    <li>Для read-only root filesystem монтируйте writable volumes и tmpfs:</li>
+  </ul>
+<pre><code>docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
+  -v "$PWD/mappings:/home/rmock/mappings" \
+  -v "$PWD/__files:/home/rmock/__files" \
+  -v "$PWD/message-mappings:/home/rmock/message-mappings" \
+  rmock:1.0.0</code></pre>
+  <div class="warn">Если включена аутентификация admin API, стандартный health check без токена не пройдёт — задайте свой <code>HEALTHCHECK</code> с нужными credentials.</div>
+</section>
+
+<section id="troubleshooting">
+  <h2>Troubleshooting</h2>
+
+  <h3>Коды выхода</h3>
+  <table>
+    <thead><tr><th>Код</th><th>Значение</th></tr></thead>
+    <tbody>
+      <tr><td><code>0</code></td><td>Нормальное завершение, <code>--help</code>, <code>--version</code></td></tr>
+      <tr><td><code>1</code></td><td>Ошибка конфигурации или старта</td></tr>
+      <tr><td><code>2</code></td><td>Ошибка аргументов</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Частые ошибки</h3>
+  <table>
+    <thead><tr><th>Сообщение</th><th>Решение</th></tr></thead>
+    <tbody>
+      <tr><td><code>the HTTP listener can't have a port set and be disabled at the same time</code></td><td>Уберите <code>--port</code> при <code>--disable-http</code>.</td></tr>
+      <tr><td><code>HTTPS must be enabled if HTTP is not</code></td><td>Добавьте <code>--https-port</code>.</td></tr>
+      <tr><td><code>request journal must be enabled to record stubs</code></td><td>Уберите <code>--no-request-journal</code> при recording.</td></tr>
+      <tr><td><code>client authentication requires an HTTPS truststore</code></td><td>Добавьте <code>--https-truststore</code>.</td></tr>
+      <tr><td><code>--admin-api-basic-auth must use the USER:PASSWORD format</code></td><td>Заключите значение в кавычки, ровно одно двоеточие.</td></tr>
+      <tr><td><code>address already in use</code></td><td>Смените порт или используйте <code>0</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Порты и сеть</h3>
+  <p><code>--port 0</code> выбирает свободный порт; в логе будет <code>Listening on http://...</code>. При <code>--disable-http</code> печатается только HTTPS URL. По умолчанию bind — <code>0.0.0.0</code>; для локального доступа используйте <code>127.0.0.1</code>.</p>
+
+  <h3>Логирование</h3>
+<pre><code>RUST_LOG=rmock=debug,rm_engine=trace rmock --port 0
+rmock --log-format json --verbose
+rmock --print-all-network-traffic</code></pre>
+  <p><code>RUST_LOG</code> приоритетнее <code>--verbose</code>/<code>--log-format</code>. Секреты и чувствительные заголовки маскируются всегда.</p>
+
+  <h3>Windows</h3>
+  <p>Graceful shutdown — Ctrl-C. Shell-скрипты в <code>scripts/</code> требуют POSIX shell; для Docker smoke и release gate есть PowerShell-версии.</p>
+</section>
+
+<section id="license">
+  <h2>Лицензия и авторство</h2>
+  <p>Проект распространяется под <b>Apache License 2.0</b>. Автор — <b>oldboy</b>. См. файлы <code>LICENSE</code> и <code>NOTICE</code> в корне репозитория.</p>
+  <p class="kv">Версия документации: rmock 1.0.0.</p>
+</section>
+
+</main>
+
+<footer>
+  rmock 1.0.0 · автор oldboy · Apache-2.0 · документация в одном HTML-файле
+</footer>
+
+<script>
+(function(){
+  var menuBtn = document.getElementById('menuBtn');
+  var sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  }
+  document.querySelectorAll('#sidebar a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(){ if (sidebar) sidebar.classList.remove('open'); });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#sidebar nav a[href^="#"]'));
+  var byId = {};
+  links.forEach(function(a){ byId[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting && byId[entry.target.id]) {
+          links.forEach(function(l){ l.classList.remove('active'); });
+          byId[entry.target.id].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+    document.querySelectorAll('main section[id]').forEach(function(s){ observer.observe(s); });
+  }
+
+  document.querySelectorAll('pre').forEach(function(pre){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'copy';
+    btn.addEventListener('click', function(){
+      var code = pre.querySelector('code');
+      var text = code ? code.innerText : pre.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          btn.textContent = 'copied';
+          setTimeout(function(){ btn.textContent = 'copy'; }, 1200);
+        });
+      }
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+
+</body>
+</html>

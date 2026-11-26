@@ -1,0 +1,260 @@
+Rmock mock server implemented in Rust
+
+Usage: rmock [OPTIONS]
+
+Options:
+  -h, --help
+          Print help
+
+  -V, --version
+          Print version
+
+Listener:
+      --port <PORT>
+          The port number for the server to listen on (default: 8080). 0 for dynamic port selection
+          
+          [env: RMOCK_PORT=]
+
+      --https-port <HTTPS_PORT>
+          If this option is present Rmock will enable HTTPS on the specified port. -1 disables HTTPS (default: -1)
+          
+          [env: RMOCK_HTTPS_PORT=]
+
+      --bind-address <BIND_ADDRESS>
+          The IP address to listen on (default: 0.0.0.0)
+          
+          [env: RMOCK_BIND_ADDRESS=]
+
+      --disable-http
+          Disable the default HTTP listener
+
+      --disable-http2-plain
+          Disable HTTP/2 on plain text (HTTP) connections
+
+      --disable-http2-tls
+          Disable HTTP/2 on TLS (HTTPS) connections
+
+      --container-threads <CONTAINER_THREADS>
+          The number of container threads (default: 25)
+
+Timeouts:
+      --timeout <TIMEOUT>
+          The default global timeout in milliseconds (default: 300000)
+
+      --proxy-timeout <PROXY_TIMEOUT>
+          Timeout in milliseconds for requests to proxy (default: 300000)
+
+TLS:
+      --https-keystore <HTTPS_KEYSTORE>
+          Path to an alternative keystore for HTTPS
+
+      --keystore-password <KEYSTORE_PASSWORD>
+          Password for the alternative keystore (default: password)
+          
+          [default: password]
+
+      --keystore-type <KEYSTORE_TYPE>
+          The HTTPS keystore type (default: JKS)
+          
+          [default: JKS]
+
+      --key-manager-password <KEY_MANAGER_PASSWORD>
+          Key manager password for use with the alternative keystore (default: password)
+          
+          [default: password]
+
+      --https-truststore <HTTPS_TRUSTSTORE>
+          Path to an alternative truststore for HTTPS client certificates
+
+      --truststore-password <TRUSTSTORE_PASSWORD>
+          Password for the truststore (default: password)
+          
+          [default: password]
+
+      --truststore-type <TRUSTSTORE_TYPE>
+          The HTTPS truststore type (default: JKS)
+          
+          [default: JKS]
+
+      --https-require-client-cert
+          Make the server require a trusted client certificate
+
+      --enable-browser-proxying
+          Allow Rmock to be set as a browser's proxy server
+
+      --ca-keystore <CA_KEYSTORE>
+          Path to an alternative CA keystore for browser proxying
+
+      --ca-keystore-password <CA_KEYSTORE_PASSWORD>
+          Password for the alternative CA keystore (default: password)
+          
+          [default: password]
+
+      --ca-keystore-type <CA_KEYSTORE_TYPE>
+          Type of the alternative CA keystore (default: jks)
+          
+          [default: jks]
+
+Proxy:
+      --proxy-all <URL>
+          Create a proxy mapping for /* to the specified URL
+
+      --proxy-via <URL>
+          Specifies a proxy server to use when routing proxy mapped requests
+
+      --preserve-host-header
+          Transfer the original Host header from the client to the proxied service
+
+      --preserve-user-agent-proxy-header
+          Transfer the original User-Agent header from the client to the proxied service
+
+      --trust-all-proxy-targets
+          Trust all certificates presented by origins when browser proxying
+
+      --trust-proxy-target <HOST>
+          Trust any certificate presented by this origin when browser proxying
+
+      --allow-proxy-targets <TARGETS>
+          Comma separated list of allowed proxy targets
+
+      --deny-proxy-targets <TARGETS>
+          Comma separated list of denied proxy targets
+
+      --proxy-pass-through <BOOLEAN>
+          Flag to control browser proxy pass through
+          
+          [possible values: true, false]
+
+      --max-http-client-connections <MAX_HTTP_CLIENT_CONNECTIONS>
+          Maximum connections for the HTTP client (default: 1000)
+
+      --disable-connection-reuse <BOOLEAN>
+          Disable HTTP connection reuse (default: true)
+          
+          [default: true]
+          [possible values: true, false]
+
+      --supported-proxy-encodings <ENCODINGS>
+          Comma separated list of supported Accept-Encoding values when proxying
+
+Recording:
+      --record-mappings
+          Enable recording of all (non-admin) requests as mapping files
+
+      --match-headers <HEADERS>
+          Request headers to capture when recording through a proxy, comma separated
+
+      --root-dir <ROOT_DIR>
+          Specifies the path for storing recordings (parent for mappings and __files folders) (default: .)
+          
+          [env: RMOCK_ROOT_DIR=]
+          [default: .]
+
+      --filename-template <TEMPLATE>
+          Add a filename template for recorded mapping files
+
+Templating:
+      --global-response-templating
+          Preprocess all responses with Handlebars templates
+
+      --local-response-templating
+          Preprocess selected responses with Handlebars templates
+
+      --disable-response-templating
+          Disable processing of responses with Handlebars templates
+
+      --max-template-cache-entries [<COUNT>]
+          The maximum number of cached response templates (default: 1000). Supplied without a value to disable the limit
+
+      --permitted-system-keys [<REGEX>]
+          Comma separated case-insensitive regular expressions for permitted systemValue keys
+
+Journal:
+      --no-request-journal
+          Disable the request journal
+
+      --max-request-journal-entries <MAX_REQUEST_JOURNAL_ENTRIES>
+          Maximum number of entries in the request journal
+
+      --logged-response-body-size-limit <LOGGED_RESPONSE_BODY_SIZE_LIMIT>
+          Maximum response body size stored in the request journal
+
+Response:
+      --disable-gzip
+          Disable gzipping of request and response bodies
+
+      --enable-stub-cors
+          Enable automatic sending of CORS headers with stub responses
+
+Admin API:
+      --admin-api-basic-auth <USER:PASSWORD>
+          Require HTTP Basic authentication for admin API calls in username:password format
+
+      --admin-api-require-https
+          Require HTTPS to be used to access the admin API
+
+      --admin-api-token <TOKEN>
+          Protect the admin API with a bearer token (Rust extension)
+          
+          [env: RMOCK_ADMIN_API_TOKEN]
+
+      --admin-api-single-header <NAME:VALUE>
+          Protect the admin API with a single header NAME:VALUE (Rust extension)
+
+Extensions:
+      --extensions <NAMES>
+          Matching and/or response transformer extension names, comma separated
+
+      --webhook-threadpool-size <WEBHOOK_THREADPOOL_SIZE>
+          The size of the webhook thread pool (default: 10)
+
+Messaging:
+      --websocket-idle-timeout <MILLISECONDS>
+          Idle timeout in milliseconds for WebSocket connections (default: 300000)
+
+      --websocket-max-text-message-size <BYTES>
+          Maximum size in bytes for WebSocket text messages (default: 10485760)
+
+      --websocket-max-binary-message-size <BYTES>
+          Maximum size in bytes for WebSocket binary messages (default: 10485760)
+
+Observability:
+      --log-format <LOG_FORMAT>
+          Log format: compact, json or pretty (default: compact)
+          
+          [env: RMOCK_LOG_FORMAT=]
+          [default: compact]
+
+      --verbose
+          Enable verbose logging to stdout
+
+      --print-all-network-traffic
+          Print all raw incoming and outgoing network traffic to the console
+
+      --disable-request-logging
+          Disable logging of stub requests and responses
+
+Misc:
+      --disable-banner
+          Disable the startup banner
+
+Environment:
+  RMOCK_PORT                 HTTP port
+  RMOCK_HTTPS_PORT           HTTPS port
+  RMOCK_BIND_ADDRESS         Bind address
+  RMOCK_ROOT_DIR             Root directory for mappings and __files
+  RMOCK_ADMIN_API_TOKEN      Admin API bearer token
+  RUST_LOG                      Tracing filter expression
+  RMOCK_LOG_FORMAT           Log format when --log-format is not supplied
+  RMOCK_GIT_COMMIT           Commit shown by --version (build time)
+
+Precedence: command line > environment > defaults. Sensitive values are never
+printed in help or logs.
+
+Exit codes: 0 success, 1 configuration/startup error, 2 argument error.
+
+Examples:
+  rmock --port 8080 --root-dir ./rmock
+  rmock --disable-http --https-port 8443 --https-keystore server.p12
+  rmock --proxy-all https://api.example.test --record-mappings
+  rmock --admin-api-basic-auth user:password

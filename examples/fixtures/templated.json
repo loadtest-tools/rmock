@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/greet",
+    "bodyPatterns": [{ "matchesJsonPath": "$.name" }]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "transformers": ["response-template"],
+    "jsonBody": {
+      "greeting": "Hello {{jsonPath request.body '$.name'}}",
+      "path": "{{request.path}}",
+      "id": "{{randomValue type='UUID'}}"
+    }
+  }
+}

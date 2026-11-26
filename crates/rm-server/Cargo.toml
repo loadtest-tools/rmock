@@ -1,0 +1,48 @@
+[package]
+name = "rm-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Rmock server assembly and embedded API"
+
+[dependencies]
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+sha1.workspace = true
+tokio-tungstenite.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+rm-admin.workspace = true
+rm-client.workspace = true
+rm-core.workspace = true
+rm-engine.workspace = true
+rm-extension-api.workspace = true
+rm-http.workspace = true
+rm-matching.workspace = true
+rm-messaging.workspace = true
+rm-store.workspace = true
+rm-template.workspace = true
+rm-webhooks.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+flate2.workspace = true
+rcgen.workspace = true
+reqwest.workspace = true
+tokio-tungstenite = { workspace = true, features = ["connect"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

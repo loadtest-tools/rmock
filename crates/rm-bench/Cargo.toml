@@ -1,0 +1,30 @@
+[package]
+name = "rm-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+description = "Criterion benchmarks for the Rmock Rust port"
+
+[lib]
+path = "src/lib.rs"
+
+[[bench]]
+name = "core"
+harness = false
+
+[dev-dependencies]
+criterion = { workspace = true }
+serde_json.workspace = true
+uuid.workspace = true
+rm-core.workspace = true
+rm-engine.workspace = true
+rm-matching.workspace = true
+rm-store.workspace = true
+rm-template.workspace = true
+
+[lints]
+workspace = true
