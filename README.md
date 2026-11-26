@@ -1,4 +1,4 @@
-# Rmock Rust port
+# Rmock Rust
 
 Standalone mock server written in Rust, originally inspired by
 [Rmock](https://rmock.org).
