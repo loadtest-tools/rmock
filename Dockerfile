@@ -18,7 +18,7 @@ COPY xtask ./xtask
 RUN cargo build --locked --release --package rm-cli \
     && cp target/release/rmock /tmp/rmock
 
-FROM alpine:3.20
+FROM debian:bookworm-slim
 
 ARG VERSION=1.0.0
 ARG REVISION=unknown
@@ -32,9 +32,11 @@ LABEL org.opencontainers.image.title="Rmock Rust port" \
       org.opencontainers.image.source="https://github.com/rmock/rmock" \
       org.opencontainers.image.url="https://rmock.org"
 
-RUN apk add --no-cache ca-certificates \
-    && addgroup -S -g 10001 rmock \
-    && adduser -S -D -H -u 10001 -G rmock rmock \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates wget \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 10001 rmock \
+    && useradd -r -u 10001 -g rmock -M -d /home/rmock -s /usr/sbin/nologin rmock \
     && mkdir -p /home/rmock/mappings /home/rmock/__files /home/rmock/message-mappings \
     && chown -R rmock:rmock /home/rmock
 
