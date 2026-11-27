@@ -25,6 +25,12 @@ follows Keep a Changelog; versions follow semantic versioning.
   injection and secret redaction.
 - HTML user documentation in `docs/index.html`.
 
+### Changed
+
+- Removed the default 256 KiB template source size cap. Template size is now
+  unlimited by default; an explicit limit remains available via
+  `rm_template::TemplateLimits`.
+
 ### Notes
 
 - Removed Java/Jetty CLI compatibility switches, classpath emulation and Java

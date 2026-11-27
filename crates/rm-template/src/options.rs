@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use rm_core::ports::{Clock, Rng, SystemClock, SystemRng};
 
-/// Default maximum template size in bytes (256 KiB).
-pub const DEFAULT_MAX_TEMPLATE_SIZE: usize = 256 * 1024;
+/// Default maximum template size in bytes (unlimited).
+pub const DEFAULT_MAX_TEMPLATE_SIZE: usize = usize::MAX;
 /// Default maximum rendered result size in bytes (8 MiB).
 pub const DEFAULT_MAX_OUTPUT_SIZE: usize = 8 * 1024 * 1024;
 /// Default maximum number of cached templates.
@@ -14,7 +14,7 @@ pub const DEFAULT_MAX_CACHE_ENTRIES: u64 = 1000;
 /// Resource limits applied to templates.
 #[derive(Clone, Debug)]
 pub struct TemplateLimits {
-    /// Maximum template source size in bytes.
+    /// Maximum template source size in bytes. Defaults to unlimited.
     pub max_template_size: usize,
     /// Maximum rendered result size in bytes.
     pub max_output_size: usize,

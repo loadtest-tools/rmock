@@ -452,6 +452,15 @@ fn template_limits_are_enforced() {
 }
 
 #[test]
+fn default_template_size_is_unlimited() {
+    let engine = TemplateEngine::new(TemplateOptions::default()).expect("engine");
+    let model = model("/");
+    let source = "x".repeat(300 * 1024);
+    let rendered = engine.render_uncached(&source, &model).expect("render");
+    assert_eq!(rendered.len(), source.len());
+}
+
+#[test]
 fn response_templating_modes_and_targets() {
     let dir = tempfile::tempdir().expect("temp");
     std::fs::write(dir.path().join("body.txt"), "file {{request.query.name}}").expect("write");

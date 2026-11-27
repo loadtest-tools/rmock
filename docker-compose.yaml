@@ -1,0 +1,91 @@
+# rmock 1.0.0 — пример docker-compose.
+#
+# Быстрый старт:
+#   mkdir -p rmock-data/mappings rmock-data/__files rmock-data/message-mappings
+#   cp examples/fixtures/*.json rmock-data/mappings/   # необязательно: примеры стабов
+#   docker compose up -d
+#   curl http://127.0.0.1:8080/__admin/health
+#   docker compose down
+#
+# Образ: https://hub.docker.com/r/loadtools/rmock
+#
+# На Linux каталоги bind mount должны быть доступны пользователю UID/GID 10001:
+#   sudo chown -R 10001:10001 rmock-data
+
+name: rmock
+
+services:
+  rmock:
+    image: loadtools/rmock:1.0.0
+
+    # Локальная сборка вместо готового образа:
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+
+    container_name: rmock
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+      # HTTPS — только если включён --https-port и настроен keystore:
+      # - "8443:8443"
+
+    command:
+      - "--port=8080"
+      - "--bind-address=0.0.0.0"
+      - "--root-dir=/home/rmock"
+      # - "--global-response-templating"
+      # - "--enable-stub-cors"
+      # - "--enable-browser-proxying"
+      # - "--https-port=8443"
+      # - "--https-keystore=/home/rmock/tls/keystore.p12"
+      # - "--keystore-type=pkcs12"
+      # - "--keystore-password=changeit"
+
+    environment:
+      RMOCK_LOG_FORMAT: compact
+      # Включите admin auth и используйте healthcheck с Authorization ниже:
+      # RMOCK_ADMIN_API_TOKEN: "change-me"
+
+    volumes:
+      - ./rmock-data/mappings:/home/rmock/mappings
+      - ./rmock-data/__files:/home/rmock/__files
+      - ./rmock-data/message-mappings:/home/rmock/message-mappings
+      # Keystore/truststore для HTTPS:
+      # - ./rmock-data/tls:/home/rmock/tls:ro
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/__admin/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+      # Если включён admin auth, замените test выше на:
+      # test: ["CMD-SHELL", "wget -qO- --header=\"Authorization: Bearer $$RMOCK_ADMIN_API_TOKEN\" http://127.0.0.1:8080/__admin/health >/dev/null"]
+
+    stop_grace_period: 30s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Образ уже запускается от non-root пользователя rmock (UID/GID 10001).
+    # user: "10001:10001"
+    #
+    # read_only: true  # не включайте: rmock пишет mappings при save/reset
+
+# Альтернатива bind mounts — именованные volumes:
+#
+# volumes:
+#   rmock-mappings:
+#   rmock-files:
+#   rmock-messages:
+#
+# и в сервисе:
+#   volumes:
+#     - rmock-mappings:/home/rmock/mappings
+#     - rmock-files:/home/rmock/__files
+#     - rmock-messages:/home/rmock/message-mappings
