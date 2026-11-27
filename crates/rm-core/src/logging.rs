@@ -3,7 +3,7 @@
 //! JSON forms of logged requests and responses used by journals and
 //! sub-events.
 
-use std::{borrow::Cow, fmt::Write as _};
+use std::borrow::Cow;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Map, Value, json};
@@ -84,50 +84,6 @@ pub fn redact_url_credentials(value: &str) -> String {
         &value[..authority_start],
         &value[authority_start + at + 1..]
     )
-}
-
-/// Formats a bounded hex/ASCII dump of network traffic for diagnostics.
-///
-/// The dump intentionally includes only the first `limit` bytes; callers are
-/// expected to warn that it can contain sensitive data.
-pub fn format_traffic_dump(label: &str, bytes: &[u8], limit: usize) -> String {
-    let shown = bytes.len().min(limit);
-    let mut output = String::new();
-    let _ = writeln!(
-        output,
-        "{label}: {shown} of {} bytes{}",
-        bytes.len(),
-        if bytes.len() > shown {
-            " (truncated)"
-        } else {
-            ""
-        }
-    );
-    for (row, chunk) in bytes[..shown].chunks(16).enumerate() {
-        let _ = write!(output, "{:08x}  ", row * 16);
-        for index in 0..16 {
-            match chunk.get(index) {
-                Some(byte) => {
-                    let _ = write!(output, "{byte:02x} ");
-                }
-                None => output.push_str("   "),
-            }
-            if index == 7 {
-                output.push(' ');
-            }
-        }
-        output.push_str(" |");
-        for byte in chunk {
-            let character = if byte.is_ascii_graphic() || *byte == b' ' {
-                *byte as char
-            } else {
-                '.'
-            };
-            output.push(character);
-        }
-        output.push_str("|\n");
-    }
-    output
 }
 
 /// Serialises a logged request using the admin API shape.
@@ -285,9 +241,7 @@ pub fn entity_bytes(entity: &Entity) -> Option<Vec<u8>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        format_traffic_dump, is_sensitive_header, redact_url_credentials, redacted_headers_json,
-    };
+    use super::{is_sensitive_header, redact_url_credentials, redacted_headers_json};
     use crate::http::Headers;
 
     #[test]
@@ -315,14 +269,5 @@ mod tests {
             redact_url_credentials("https://example.test/path"),
             "https://example.test/path"
         );
-    }
-
-    #[test]
-    fn traffic_dump_is_bounded_and_readable() {
-        let dump = format_traffic_dump("request", b"GET / HTTP/1.1\r\n", 8);
-        assert!(dump.contains("8 of 16 bytes"));
-        assert!(dump.contains("(truncated)"));
-        assert!(dump.contains("47 45 54"));
-        assert!(dump.contains("|GET / HT|"));
     }
 }

@@ -6,8 +6,8 @@ use std::{net::IpAddr, path::PathBuf, process::ExitCode, str::FromStr};
 
 use clap::{CommandFactory, FromArgMatches, Parser};
 use rm_core::{
-    KeyStoreType, LogFormat, RmockConfig, TracingOptions, init_tracing_with,
-    logging::redact_url_credentials, url::AbsoluteUrl,
+    KeyStoreType, RmockConfig, TracingOptions, init_tracing_with, logging::redact_url_credentials,
+    url::AbsoluteUrl,
 };
 use rm_server::RmockServer;
 
@@ -313,33 +313,14 @@ pub struct Cli {
     #[arg(long, value_name = "BYTES", help_heading = "Messaging")]
     pub websocket_max_binary_message_size: Option<usize>,
 
-    // ------------------------------------------------------------ Observability
-    /// Log format: compact, json or pretty (default: compact).
-    #[arg(
-        long,
-        default_value = "compact",
-        env = "RMOCK_LOG_FORMAT",
-        value_parser = parse_log_format,
-        help_heading = "Observability"
-    )]
-    pub log_format: LogFormat,
-
-    /// Enable verbose logging to stdout.
-    #[arg(long, help_heading = "Observability")]
-    pub verbose: bool,
-
-    /// Print all raw incoming and outgoing network traffic to the console.
-    #[arg(long, help_heading = "Observability")]
-    pub print_all_network_traffic: bool,
-
-    /// Disable logging of stub requests and responses.
-    #[arg(long, help_heading = "Observability")]
-    pub disable_request_logging: bool,
-
     // -------------------------------------------------------------------- Misc
     /// Disable the startup banner.
     #[arg(long, help_heading = "Misc")]
     pub disable_banner: bool,
+
+    /// Disable console log output.
+    #[arg(long, help_heading = "Misc")]
+    pub quiet: bool,
 }
 
 const ENV_HELP: &str = "\
@@ -349,8 +330,6 @@ Environment:
   RMOCK_BIND_ADDRESS         Bind address
   RMOCK_ROOT_DIR             Root directory for mappings and __files
   RMOCK_ADMIN_API_TOKEN      Admin API bearer token
-  RUST_LOG                      Tracing filter expression
-  RMOCK_LOG_FORMAT           Log format when --log-format is not supplied
   RMOCK_GIT_COMMIT           Commit shown by --version (build time)
 
 Precedence: command line > environment > defaults. Sensitive values are never
@@ -412,8 +391,12 @@ pub fn run() -> ExitCode {
 async fn async_main(cli: Cli) -> Result<(), String> {
     let (config, warnings) = build_config(&cli)?;
 
-    init_tracing_with(TracingOptions::new(config.verbose).with_format(cli.log_format))
-        .map_err(|error| error.to_string())?;
+    let tracing_options = if cli.quiet {
+        TracingOptions::default().with_filter("off")
+    } else {
+        TracingOptions::default()
+    };
+    init_tracing_with(tracing_options).map_err(|error| error.to_string())?;
 
     for warning in warnings {
         tracing::warn!(target: "rmock", "{warning}");
@@ -543,10 +526,7 @@ fn build_config(cli: &Cli) -> Result<(RmockConfig, Vec<String>), String> {
         .disable_gzip(cli.disable_gzip)
         .enable_stub_cors(cli.enable_stub_cors)
         .request_journal_enabled(!cli.no_request_journal)
-        .request_logging_enabled(!cli.disable_request_logging)
-        .print_all_network_traffic(cli.print_all_network_traffic)
-        .verbose(cli.verbose)
-        .print_banner(!cli.disable_banner)
+        .print_banner(!cli.disable_banner && !cli.quiet)
         .https_keystore_password(cli.keystore_password.clone())
         .key_manager_password(cli.key_manager_password.clone())
         .https_keystore_type(cli.keystore_type)
@@ -700,10 +680,6 @@ fn parse_keystore_type(value: &str) -> Result<KeyStoreType, String> {
     KeyStoreType::from_str(value)
 }
 
-fn parse_log_format(value: &str) -> Result<LogFormat, String> {
-    LogFormat::from_str(value)
-}
-
 fn ensure_root_dirs(config: &RmockConfig) -> std::io::Result<()> {
     std::fs::create_dir_all(config.mappings_root())?;
     std::fs::create_dir_all(config.files_root())?;
@@ -844,7 +820,6 @@ mod tests {
         assert_eq!(cli.port, None);
         assert!(cli.bind_address.is_none());
         assert_eq!(cli.root_dir, std::path::PathBuf::from("."));
-        assert!(!cli.verbose);
         assert!(!cli.disable_http);
     }
 

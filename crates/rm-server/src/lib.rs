@@ -41,7 +41,6 @@ use rm_client::{AdminClient, ClientError, CountMatchingStrategy, VerificationErr
 use rm_core::{
     AdminAuth, ConfigError, GlobalSettings, GlobalSettingsStore, Headers, NetworkAddressError,
     NetworkAddressRules, ProxySettings, ProxySettingsError, Request, Response, RmockConfig,
-    logging::{entity_bytes, format_traffic_dump, redacted_header_pairs},
     ports::{HttpClient, Notifier, SystemRng, UuidGenerator},
 };
 use rm_engine::{
@@ -630,9 +629,6 @@ impl RmockServer {
             websocket_idle_timeout: Duration::from_millis(config.websocket_idle_timeout_ms),
             websocket_max_text_message_size: config.websocket_max_text_message_size,
             websocket_max_binary_message_size: config.websocket_max_binary_message_size,
-            request_logging_enabled: config.request_logging_enabled,
-            print_all_network_traffic: config.print_all_network_traffic,
-            traffic_dump_limit: 4096,
         });
 
         let options = HttpServerOptions {
@@ -982,9 +978,6 @@ struct RmockHandler {
     websocket_idle_timeout: Duration,
     websocket_max_text_message_size: usize,
     websocket_max_binary_message_size: usize,
-    request_logging_enabled: bool,
-    print_all_network_traffic: bool,
-    traffic_dump_limit: usize,
 }
 
 #[async_trait]
@@ -1063,21 +1056,23 @@ impl Handler for RmockHandler {
 
 impl RmockHandler {
     fn log_exchange(&self, request: &Request, response: &Response, elapsed: Duration) {
-        if !self.request_logging_enabled && !self.print_all_network_traffic {
-            return;
-        }
-
-        let matched = response.headers.get_first("Matched-Stub-Name").is_some();
-        if response.status == 404 && !matched {
-            tracing::warn!(
+        let matched = response.headers.get_first("Matched-Stub-Id").is_some();
+        if response.status == 404 {
+            let message = if matched {
+                "request returned 404"
+            } else {
+                "unmatched request"
+            };
+            tracing::error!(
                 target: "rmock::http",
                 method = %request.method,
                 path = %request.path_and_query.as_str(),
                 status = response.status,
+                from_proxy = response.from_proxy,
                 elapsed_ms = elapsed.as_millis() as u64,
-                "unmatched request"
+                "{message}"
             );
-        } else if self.request_logging_enabled {
+        } else {
             tracing::info!(
                 target: "rmock::http",
                 method = %request.method,
@@ -1087,54 +1082,6 @@ impl RmockHandler {
                 elapsed_ms = elapsed.as_millis() as u64,
                 "request served"
             );
-        }
-
-        if self.print_all_network_traffic {
-            tracing::warn!(
-                "print-all-network-traffic is enabled; dumps may contain sensitive request or response data"
-            );
-            let mut head = String::new();
-            head.push_str(&format!(
-                "{} {} {}\n",
-                request.method,
-                request.path_and_query.as_str(),
-                request.protocol.as_str()
-            ));
-            for (name, value) in redacted_header_pairs(&request.headers) {
-                head.push_str(&format!("{name}: {value}\n"));
-            }
-            tracing::info!(
-                target: "rmock::traffic",
-                "{}",
-                format_traffic_dump("request headers", head.as_bytes(), self.traffic_dump_limit)
-            );
-            if let Some(body) = entity_bytes(&request.body) {
-                tracing::info!(
-                    target: "rmock::traffic",
-                    "{}",
-                    format_traffic_dump("request body", &body, self.traffic_dump_limit)
-                );
-            }
-            let mut response_head = format!("HTTP {}\n", response.status);
-            for (name, value) in redacted_header_pairs(&response.headers) {
-                response_head.push_str(&format!("{name}: {value}\n"));
-            }
-            tracing::info!(
-                target: "rmock::traffic",
-                "{}",
-                format_traffic_dump(
-                    "response headers",
-                    response_head.as_bytes(),
-                    self.traffic_dump_limit
-                )
-            );
-            if let Some(body) = entity_bytes(&response.body) {
-                tracing::info!(
-                    target: "rmock::traffic",
-                    "{}",
-                    format_traffic_dump("response body", &body, self.traffic_dump_limit)
-                );
-            }
         }
     }
 
@@ -2032,13 +1979,6 @@ impl RmockServerBuilder {
     #[must_use]
     pub fn webhook_threadpool_size(mut self, size: usize) -> Self {
         self.config.webhook_threadpool_size = size;
-        self
-    }
-
-    /// Enables verbose logging.
-    #[must_use]
-    pub fn verbose(mut self, verbose: bool) -> Self {
-        self.config.verbose = verbose;
         self
     }
 

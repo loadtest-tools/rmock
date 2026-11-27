@@ -309,14 +309,8 @@ pub struct RmockConfig {
     /// Maximum WebSocket binary message size.
     pub websocket_max_binary_message_size: usize,
 
-    /// Enable verbose logging.
-    pub verbose: bool,
     /// Print the startup banner.
     pub print_banner: bool,
-    /// Log requests and responses.
-    pub request_logging_enabled: bool,
-    /// Print raw network traffic.
-    pub print_all_network_traffic: bool,
 }
 
 impl fmt::Debug for RmockConfig {
@@ -412,10 +406,7 @@ impl Default for RmockConfig {
             websocket_idle_timeout_ms: DEFAULT_WEBSOCKET_IDLE_TIMEOUT_MS,
             websocket_max_text_message_size: DEFAULT_WEBSOCKET_MAX_TEXT_MESSAGE_SIZE,
             websocket_max_binary_message_size: DEFAULT_WEBSOCKET_MAX_BINARY_MESSAGE_SIZE,
-            verbose: false,
             print_banner: true,
-            request_logging_enabled: true,
-            print_all_network_traffic: false,
         }
     }
 }
@@ -702,20 +693,6 @@ impl RmockConfigBuilder {
         self
     }
 
-    /// Enables or disables stub request/response logging.
-    #[must_use]
-    pub fn request_logging_enabled(mut self, enabled: bool) -> Self {
-        self.config.request_logging_enabled = enabled;
-        self
-    }
-
-    /// Enables raw network traffic dumps.
-    #[must_use]
-    pub fn print_all_network_traffic(mut self, enabled: bool) -> Self {
-        self.config.print_all_network_traffic = enabled;
-        self
-    }
-
     /// Sets whether the startup banner is printed.
     #[must_use]
     pub fn print_banner(mut self, print: bool) -> Self {
@@ -823,13 +800,6 @@ impl RmockConfigBuilder {
     #[must_use]
     pub fn logged_response_body_size_limit(mut self, bytes: usize) -> Self {
         self.config.logged_response_body_size_limit = Some(bytes);
-        self
-    }
-
-    /// Enables verbose logging.
-    #[must_use]
-    pub fn verbose(mut self, verbose: bool) -> Self {
-        self.config.verbose = verbose;
         self
     }
 

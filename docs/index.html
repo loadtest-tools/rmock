@@ -351,11 +351,8 @@ Precedence: command line &gt; environment &gt; defaults.</code></pre>
           <tr><td><code>--websocket-idle-timeout &lt;MS&gt;</code></td><td>Idle timeout WebSocket (300000)</td></tr>
           <tr><td><code>--websocket-max-text-message-size &lt;BYTES&gt;</code></td><td>Максимум текстового WS-сообщения (10 MiB)</td></tr>
           <tr><td><code>--websocket-max-binary-message-size &lt;BYTES&gt;</code></td><td>Максимум бинарного WS-сообщения (10 MiB)</td></tr>
-          <tr><td><code>--log-format compact|json|pretty</code></td><td>Формат логов (compact). env: <code>RMOCK_LOG_FORMAT</code></td></tr>
-          <tr><td><code>--verbose</code></td><td>Подробные логи в stdout</td></tr>
-          <tr><td><code>--print-all-network-traffic</code></td><td>Дамп входящего/исходящего трафика (hex/ASCII, до 4 KiB)</td></tr>
-          <tr><td><code>--disable-request-logging</code></td><td>Не логировать запросы/ответы стабов</td></tr>
           <tr><td><code>--disable-banner</code></td><td>Не печатать баннер при старте</td></tr>
+          <tr><td><code>--quiet</code></td><td>Отключить вывод логов в консоль</td></tr>
         </tbody>
       </table>
     </div>
@@ -376,8 +373,6 @@ Precedence: command line &gt; environment &gt; defaults.</code></pre>
       <tr><td><code>RMOCK_BIND_ADDRESS</code></td><td><code>--bind-address</code></td><td>IP-адрес</td></tr>
       <tr><td><code>RMOCK_ROOT_DIR</code></td><td><code>--root-dir</code></td><td>Корень <code>mappings/</code> и <code>__files/</code></td></tr>
       <tr><td><code>RMOCK_ADMIN_API_TOKEN</code></td><td><code>--admin-api-token</code></td><td>Секрет, не логируется</td></tr>
-      <tr><td><code>RMOCK_LOG_FORMAT</code></td><td><code>--log-format</code></td><td><code>compact</code>, <code>json</code>, <code>pretty</code></td></tr>
-      <tr><td><code>RUST_LOG</code></td><td>-</td><td>Tracing-фильтр, приоритетнее флагов</td></tr>
       <tr><td><code>RMOCK_GIT_COMMIT</code></td><td>-</td><td>Commit для <code>--version</code> (на этапе сборки)</td></tr>
     </tbody>
   </table>
@@ -388,7 +383,7 @@ Precedence: command line &gt; environment &gt; defaults.</code></pre>
     <li>Глобальный и proxy-таймауты по умолчанию — <b>300000 ms</b>.</li>
     <li>Пароли и токены хранятся в <code>SecretString</code> и не попадают в <code>Debug</code>/логи.</li>
     <li>Чувствительные заголовки всегда маскируются: <code>Authorization</code>, <code>Proxy-Authorization</code>, <code>Cookie</code>, <code>Set-Cookie</code>, <code>X-Api-Key</code>, <code>Api-Key</code>, <code>X-Auth-Token</code>.</li>
-    <li>Тела логируются только с <code>--print-all-network-traffic</code> (ограниченный hex/ASCII-дамп с предупреждением).</li>
+    <li>Тела запросов и ответов в логи не выводятся.</li>
   </ul>
 
   <h3>Файловая раскладка</h3>
@@ -1020,10 +1015,7 @@ docker run --rm -p 8080:8080 \
   <p><code>--port 0</code> выбирает свободный порт; в логе будет <code>Listening on http://...</code>. При <code>--disable-http</code> печатается только HTTPS URL. По умолчанию bind — <code>0.0.0.0</code>; для локального доступа используйте <code>127.0.0.1</code>.</p>
 
   <h3>Логирование</h3>
-<pre><code>RUST_LOG=rmock=debug,rm_engine=trace rmock --port 0
-rmock --log-format json --verbose
-rmock --print-all-network-traffic</code></pre>
-  <p><code>RUST_LOG</code> приоритетнее <code>--verbose</code>/<code>--log-format</code>. Секреты и чувствительные заголовки маскируются всегда.</p>
+  <p>Уровни и формат логов фиксированы; секреты и чувствительные заголовки маскируются всегда. Для полного отключения логов используйте <code>--quiet</code> — строка <code>Listening on ...</code> при этом остаётся, чтобы был известен адрес.</p>
 
   <h3>Windows</h3>
   <p>Graceful shutdown — Ctrl-C. Shell-скрипты в <code>scripts/</code> требуют POSIX shell; для Docker smoke и release gate есть PowerShell-версии.</p>

@@ -42,11 +42,11 @@ services:
       # - "--https-keystore=/home/rmock/tls/keystore.p12"
       # - "--keystore-type=pkcs12"
       # - "--keystore-password=changeit"
+      # - "--quiet"   # отключить логи в консоль
 
-    environment:
-      RMOCK_LOG_FORMAT: compact
-      # Включите admin auth и используйте healthcheck с Authorization ниже:
-      # RMOCK_ADMIN_API_TOKEN: "change-me"
+    # Включите admin auth и используйте healthcheck с Authorization ниже:
+    # environment:
+    #   RMOCK_ADMIN_API_TOKEN: "change-me"
 
     volumes:
       - ./rmock-data/mappings:/home/rmock/mappings

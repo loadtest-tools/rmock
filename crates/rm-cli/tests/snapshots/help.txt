@@ -218,25 +218,12 @@ Messaging:
       --websocket-max-binary-message-size <BYTES>
           Maximum size in bytes for WebSocket binary messages (default: 10485760)
 
-Observability:
-      --log-format <LOG_FORMAT>
-          Log format: compact, json or pretty (default: compact)
-          
-          [env: RMOCK_LOG_FORMAT=]
-          [default: compact]
-
-      --verbose
-          Enable verbose logging to stdout
-
-      --print-all-network-traffic
-          Print all raw incoming and outgoing network traffic to the console
-
-      --disable-request-logging
-          Disable logging of stub requests and responses
-
 Misc:
       --disable-banner
           Disable the startup banner
+
+      --quiet
+          Disable console log output
 
 Environment:
   RMOCK_PORT                 HTTP port
@@ -244,8 +231,6 @@ Environment:
   RMOCK_BIND_ADDRESS         Bind address
   RMOCK_ROOT_DIR             Root directory for mappings and __files
   RMOCK_ADMIN_API_TOKEN      Admin API bearer token
-  RUST_LOG                      Tracing filter expression
-  RMOCK_LOG_FORMAT           Log format when --log-format is not supplied
   RMOCK_GIT_COMMIT           Commit shown by --version (build time)
 
 Precedence: command line > environment > defaults. Sensitive values are never

@@ -43,7 +43,6 @@ fn help_is_grouped_and_contains_defaults() {
         "Admin API:",
         "Extensions:",
         "Messaging:",
-        "Observability:",
         "Misc:",
     ] {
         assert!(stdout.contains(heading), "missing heading {heading}");
@@ -102,10 +101,8 @@ fn help_is_grouped_and_contains_defaults() {
         "--websocket-idle-timeout",
         "--websocket-max-text-message-size",
         "--websocket-max-binary-message-size",
-        "--verbose",
         "--disable-banner",
-        "--print-all-network-traffic",
-        "--disable-request-logging",
+        "--quiet",
     ] {
         assert!(stdout.contains(flag), "missing {flag} in help output");
     }

@@ -41,7 +41,7 @@ pub use net::{
     NetworkAddressError, NetworkAddressRules, ProxySettings, ProxySettingsError, ip_string,
     is_unspecified,
 };
-pub use observability::{LogFormat, TracingOptions, init_tracing, init_tracing_with};
+pub use observability::{TracingOptions, init_tracing, init_tracing_with};
 pub use settings::{GlobalSettings, GlobalSettingsStore};
 pub use stubbing::{ChunkedDribbleDelay, DelayDistribution, Fault, ResponseDefinition};
 pub use timing::Timing;

@@ -12,8 +12,8 @@ follows Keep a Changelog; versions follow semantic versioning.
   `rm-extension-api`, `rm-client`, `rm-test` and xtask.
 - Stage 14: native CLI with grouped help, version with commit, documented
   `RMOCK_*` environment variables, exit codes 0/1/2 and graceful signal handling.
-- Structured tracing formats, sensitive-header masking, bounded network traffic
-  dumps and request/response/unmatched log events.
+- Structured tracing, sensitive-header masking and
+  request/response/unmatched log events.
 - HTTP/2 cleartext disable switch, configurable header read timeout, oversize
   body rejection and HTTP/2 reset-stream limits.
 - Recorder filename templates and mapping-file persistence with traversal-safe
@@ -24,12 +24,20 @@ follows Keep a Changelog; versions follow semantic versioning.
 - Security tests for traversal, oversized input, ambiguous framing, CRLF
   injection and secret redaction.
 - HTML user documentation in `docs/index.html`.
+- `--quiet` to disable console logs and the startup banner.
 
 ### Changed
 
 - Removed the default 256 KiB template source size cap. Template size is now
   unlimited by default; an explicit limit remains available via
   `rm_template::TemplateLimits`.
+- Removed the `--verbose` flag and `RUST_LOG` support; log levels are fixed at
+  info for workspace crates.
+- Removed `--print-all-network-traffic` and the hex/ASCII traffic dump logging.
+- Removed `--disable-request-logging` and `--log-format`; request logs are always
+  emitted in the compact format.
+- All 404 responses are logged at ERROR instead of WARN/INFO. Matched stubs are
+  detected via `Matched-Stub-Id`, so unnamed stubs are labeled correctly.
 
 ### Notes
 

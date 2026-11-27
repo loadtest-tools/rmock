@@ -131,7 +131,6 @@ cargo run --package rm-cli -- --disable-response-templating
 cargo run --package rm-cli -- --permitted-system-keys 'rmock.*,allowed.*'
 cargo run --package rm-cli -- --max-template-cache-entries 1000
 cargo run --package rm-cli -- --no-request-journal --max-request-journal-entries 1000
-cargo run --package rm-cli -- --log-format json --verbose
 cargo run --package rm-cli -- --enable-browser-proxying
 ```
 
