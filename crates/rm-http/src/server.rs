@@ -213,6 +213,11 @@ async fn accept_loop<H: Handler>(
                     break;
                 }
             }
+            Some(result) = connections.join_next(), if !connections.is_empty() => {
+                if let Err(error) = result {
+                    debug!(%error, "connection task failed");
+                }
+            }
             accepted = listener.accept() => {
                 match accepted {
                     Ok((stream, peer)) => {
@@ -253,6 +258,11 @@ async fn accept_loop_with_tls<H: Handler>(
             changed = shutdown_rx.changed() => {
                 if changed.is_err() || *shutdown_rx.borrow() {
                     break;
+                }
+            }
+            Some(result) = connections.join_next(), if !connections.is_empty() => {
+                if let Err(error) = result {
+                    debug!(%error, "connection task failed");
                 }
             }
             accepted = listener.accept() => {

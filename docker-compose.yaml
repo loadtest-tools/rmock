@@ -1,4 +1,4 @@
-# rmock 1.1.0 — пример docker-compose.
+# rmock 1.1.1 — пример docker-compose.
 #
 # Быстрый старт:
 #   mkdir -p rmock-data/mappings rmock-data/__files rmock-data/message-mappings
@@ -16,7 +16,7 @@ name: rmock
 
 services:
   rmock:
-    image: loadtools/rmock:1.1.0
+    image: loadtools/rmock:1.1.1
 
     # Локальная сборка вместо готового образа:
     # build:

@@ -3,6 +3,13 @@
 All notable changes to the Rmock Rust port are documented here. The format
 follows Keep a Changelog; versions follow semantic versioning.
 
+## [1.1.1] - Unreleased
+
+### Fixed
+
+- HTTP and HTTPS accept loops now reap completed connection tasks from their
+  `JoinSet`, preventing unbounded growth under connection churn.
+
 ## [1.1.0] - Unreleased
 
 ### Changed

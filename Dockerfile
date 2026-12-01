@@ -20,7 +20,7 @@ RUN cargo build --locked --release --package rm-cli \
 
 FROM debian:bookworm-slim
 
-ARG VERSION=1.1.0
+ARG VERSION=1.1.1
 ARG REVISION=unknown
 
 LABEL org.opencontainers.image.title="Rmock Rust port" \
