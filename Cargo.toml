@@ -22,7 +22,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
@@ -85,20 +85,20 @@ url = { version = "2.5", features = ["serde"] }
 uuid = { version = "1.11", features = ["v4", "serde"] }
 x509-parser = "0.16"
 
-rm-admin = { version = "1.0.0", path = "crates/rm-admin" }
-rm-client = { version = "1.0.0", path = "crates/rm-client" }
-rm-core = { version = "1.0.0", path = "crates/rm-core" }
-rm-engine = { version = "1.0.0", path = "crates/rm-engine" }
-rm-extension-api = { version = "1.0.0", path = "crates/rm-extension-api" }
-rm-http = { version = "1.0.0", path = "crates/rm-http" }
-rm-matching = { version = "1.0.0", path = "crates/rm-matching" }
-rm-messaging = { version = "1.0.0", path = "crates/rm-messaging" }
-rm-server = { version = "1.0.0", path = "crates/rm-server" }
-rm-store = { version = "1.0.0", path = "crates/rm-store" }
-rm-template = { version = "1.0.0", path = "crates/rm-template" }
-rm-test = { version = "1.0.0", path = "crates/rm-test" }
-rm-url = { version = "1.0.0", path = "crates/rm-url" }
-rm-webhooks = { version = "1.0.0", path = "crates/rm-webhooks" }
+rm-admin = { version = "1.1.0", path = "crates/rm-admin" }
+rm-client = { version = "1.1.0", path = "crates/rm-client" }
+rm-core = { version = "1.1.0", path = "crates/rm-core" }
+rm-engine = { version = "1.1.0", path = "crates/rm-engine" }
+rm-extension-api = { version = "1.1.0", path = "crates/rm-extension-api" }
+rm-http = { version = "1.1.0", path = "crates/rm-http" }
+rm-matching = { version = "1.1.0", path = "crates/rm-matching" }
+rm-messaging = { version = "1.1.0", path = "crates/rm-messaging" }
+rm-server = { version = "1.1.0", path = "crates/rm-server" }
+rm-store = { version = "1.1.0", path = "crates/rm-store" }
+rm-template = { version = "1.1.0", path = "crates/rm-template" }
+rm-test = { version = "1.1.0", path = "crates/rm-test" }
+rm-url = { version = "1.1.0", path = "crates/rm-url" }
+rm-webhooks = { version = "1.1.0", path = "crates/rm-webhooks" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

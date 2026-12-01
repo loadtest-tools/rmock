@@ -141,10 +141,6 @@ pub fn logged_request_json(request: &Request) -> Value {
         Value::String(request.logged_date.to_string()),
     );
     object.insert(
-        "bodyAsBase64".to_owned(),
-        Value::String(STANDARD.encode(&body)),
-    );
-    object.insert(
         "body".to_owned(),
         Value::String(String::from_utf8_lossy(&body).into_owned()),
     );
@@ -192,10 +188,6 @@ pub fn logged_response_json(response: &Response) -> Value {
         serde_json::to_value(&response.headers).unwrap_or(Value::Object(Map::new())),
     );
     object.insert(
-        "bodyAsBase64".to_owned(),
-        Value::String(STANDARD.encode(&body)),
-    );
-    object.insert(
         "body".to_owned(),
         Value::String(String::from_utf8_lossy(&body).into_owned()),
     );
@@ -216,14 +208,11 @@ pub fn logged_response_json_truncated(response: &Response, limit: usize) -> Valu
     let Some(object) = value.as_object_mut() else {
         return value;
     };
-    for key in ["body", "bodyAsBase64"] {
-        let Some(text) = object.get(key).and_then(Value::as_str) else {
-            continue;
-        };
-        if text.len() > limit {
-            let truncated = text.chars().take(limit).collect::<String>();
-            object.insert(key.to_owned(), Value::String(truncated));
-        }
+    if let Some(text) = object.get("body").and_then(Value::as_str)
+        && text.len() > limit
+    {
+        let truncated = text.chars().take(limit).collect::<String>();
+        object.insert("body".to_owned(), Value::String(truncated));
     }
     value
 }

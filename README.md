@@ -9,7 +9,7 @@ proxy/recording, TLS/browser proxying, WebSocket/SSE messaging, webhooks and a
 native Rust extension API. Java runtime APIs, JUnit integration and JAR/SPI
 extensions are not part of this project.
 
-- Status: standalone mock server, version `1.0.0`.
+- Status: standalone mock server, version `1.1.0`.
 - User documentation: [docs/index.html](docs/index.html) (HTML).
 
 ## Capabilities

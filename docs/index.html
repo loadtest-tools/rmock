@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>rmock 1.0.0 — документация</title>
+<title>rmock 1.1.0 — документация</title>
 <meta name="description" content="Руководство пользователя rmock: установка, CLI, стабы, матчинг, шаблонизация, admin API, proxy, TLS, messaging, Rust-клиент и embedded API.">
 <meta name="author" content="oldboy">
 <style>
@@ -90,7 +90,7 @@ footer{margin-left:var(--sidebar); padding:24px 28px 50px; color:var(--muted); f
 
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" type="button">Меню</button>
-  <a class="brand" href="#top"><span class="logo">rm</span> rmock <small>1.0.0</small></a>
+  <a class="brand" href="#top"><span class="logo">rm</span> rmock <small>1.1.0</small></a>
   <nav class="topnav">
     <a href="#quickstart">Быстрый старт</a>
     <a href="#cli">CLI</a>
@@ -130,7 +130,7 @@ footer{margin-left:var(--sidebar); padding:24px 28px 50px; color:var(--muted); f
 <main>
 
 <section id="overview">
-  <h1>rmock <span class="badge">1.0.0</span></h1>
+  <h1>rmock <span class="badge">1.1.0</span></h1>
   <p class="lead">Самостоятельный mock-сервер на Rust: HTTP/1.1 и HTTP/2, стабы в JSON, шаблонизация ответов, proxy и recording, TLS, WebSocket/SSE, webhooks и нативные расширения.</p>
   <p>Автор проекта — <b>oldboy</b>. Документация описывает использование бинаря <code>rmock</code>, admin API, Rust-клиента и embedded-режима для тестов.</p>
 
@@ -223,11 +223,11 @@ cargo test --workspace
 cargo doc --workspace --no-deps</code></pre>
 
   <h3>Контейнер</h3>
-<pre><code>docker build -t rmock:1.0.0 .
+<pre><code>docker build -t rmock:1.1.0 .
 docker run --rm -p 8080:8080 \
   -v "$PWD/mappings:/home/rmock/mappings" \
   -v "$PWD/__files:/home/rmock/__files" \
-  rmock:1.0.0
+  rmock:1.1.0
 curl http://127.0.0.1:8080/__admin/health</code></pre>
 </section>
 
@@ -840,7 +840,7 @@ let server = RmockServer::builder()
   <h2>Rust-клиент</h2>
   <p>Крейт <code>rm-client</code> — типизированный асинхронный клиент <code>/__admin</code> и DSL для стабов, матчеров, ответов и verification.</p>
 <pre><code>[dev-dependencies]
-rm-client = "1.0.0"</code></pre>
+rm-client = "1.1.0"</code></pre>
 
   <h3>Клиент</h3>
 <pre><code>use std::time::Duration;
@@ -967,11 +967,11 @@ async fn returns_hello() {
 
 <section id="docker">
   <h2>Docker</h2>
-<pre><code>docker build -t rmock:1.0.0 .
+<pre><code>docker build -t rmock:1.1.0 .
 docker run --rm -p 8080:8080 \
   -v "$PWD/mappings:/home/rmock/mappings" \
   -v "$PWD/__files:/home/rmock/__files" \
-  rmock:1.0.0</code></pre>
+  rmock:1.1.0</code></pre>
   <ul>
     <li>Контейнер работает как non-root UID/GID <code>10001</code>.</li>
     <li>Открыты порты <code>8080</code> и <code>8443</code>; health check — <code>/__admin/health</code>.</li>
@@ -981,7 +981,7 @@ docker run --rm -p 8080:8080 \
   -v "$PWD/mappings:/home/rmock/mappings" \
   -v "$PWD/__files:/home/rmock/__files" \
   -v "$PWD/message-mappings:/home/rmock/message-mappings" \
-  rmock:1.0.0</code></pre>
+  rmock:1.1.0</code></pre>
   <div class="warn">Если включена аутентификация admin API, стандартный health check без токена не пройдёт — задайте свой <code>HEALTHCHECK</code> с нужными credentials.</div>
 </section>
 
@@ -1024,13 +1024,13 @@ docker run --rm -p 8080:8080 \
 <section id="license">
   <h2>Лицензия и авторство</h2>
   <p>Проект распространяется под <b>Apache License 2.0</b>. Автор — <b>oldboy</b>. См. файлы <code>LICENSE</code> и <code>NOTICE</code> в корне репозитория.</p>
-  <p class="kv">Версия документации: rmock 1.0.0.</p>
+  <p class="kv">Версия документации: rmock 1.1.0.</p>
 </section>
 
 </main>
 
 <footer>
-  rmock 1.0.0 · автор oldboy · Apache-2.0 · документация в одном HTML-файле
+  rmock 1.1.0 · автор oldboy · Apache-2.0 · документация в одном HTML-файле
 </footer>
 
 <script>

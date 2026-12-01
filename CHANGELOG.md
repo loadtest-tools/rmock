@@ -3,6 +3,13 @@
 All notable changes to the Rmock Rust port are documented here. The format
 follows Keep a Changelog; versions follow semantic versioning.
 
+## [1.1.0] - Unreleased
+
+### Changed
+
+- Request and message journal entries now store the body only once as `body`;
+  the duplicated `bodyAsBase64` field is no longer emitted.
+
 ## [1.0.0] - Unreleased
 
 ### Added

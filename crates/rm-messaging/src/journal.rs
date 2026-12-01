@@ -11,7 +11,6 @@ use std::{
     time::Duration,
 };
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
 use rm_core::Request;
 use rm_matching::StringValuePattern;
 use serde_json::{Map, Value, json};
@@ -662,10 +661,6 @@ pub fn logged_request_json(request: &Request) -> Value {
     object.insert(
         "loggedDateString".to_owned(),
         Value::String(request.logged_date.to_string()),
-    );
-    object.insert(
-        "bodyAsBase64".to_owned(),
-        Value::String(STANDARD.encode(&body)),
     );
     object.insert(
         "body".to_owned(),
